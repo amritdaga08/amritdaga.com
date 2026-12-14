@@ -512,7 +512,7 @@ body.nodir .add,body.nodir .handle,body.nodir [data-act=delete]{display:none !im
     <label>Tags <span style="font-weight:400">(the days it shows up on)</span></label><div class="tagpick" id="tagPick"></div>
     <div class="tagadd"><input id="fNewTag" placeholder="New tag, e.g. Core" aria-label="New tag"><button type="button" class="btn ghost" id="addTagBtn">Add</button></div>
     <label for="fUnit">Measured in</label>
-    <select id="fUnit"><option value="kg">kg (0 for bodyweight)</option><option value="kg/side">kg per side</option><option value="sec">seconds</option><option value="min">minutes</option><option value="km">km</option></select>
+    <select id="fUnit"><option value="kg">kg (0 for bodyweight)</option><option value="kg/side">kg per side</option><option value="reps">reps</option><option value="sec">seconds</option><option value="min">minutes</option><option value="km">km</option></select>
     <label for="fMax" id="fMaxLabel">Your current max (PR)</label><input id="fMax" type="number" inputmode="decimal" step="0.5" min="0" placeholder="Optional">
     <div class="hint2" id="fMaxHint">Sets your starting point without logging a workout.</div>
 
@@ -535,7 +535,7 @@ body.nodir .add,body.nodir .handle,body.nodir [data-act=delete]{display:none !im
   const niceDate = d => new Date(d+"T00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});
   const longDate = d => new Date(d+"T00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"});
   const esc = s => { const d=document.createElement("div"); d.textContent=s??""; return d.innerHTML; };
-  const unitLabel = u => ({"kg/side":"kg/side","sec":"sec","min":"min","km":"km"})[u] || "kg";
+  const unitLabel = u => ({"kg/side":"kg/side","reps":"reps","sec":"sec","min":"min","km":"km"})[u] || "kg";
   let activeDate = null, em = null, showAll = false;
   let archOpen = {};
   const ad = () => em ? em.orig : (activeDate || today());
@@ -552,15 +552,17 @@ body.nodir .add,body.nodir .handle,body.nodir [data-act=delete]{display:none !im
   // The splits offered in Settings. Rest isn't part of a split: the app suggests it after enough training days in a row.
   const SPLITS = {
     "Push Pull Legs": ["Push","Pull","Legs"],
-    "Upper Lower": ["Upper A","Lower A","Upper B","Lower B"]
+    "Upper Lower": ["Upper A","Lower A","Upper B","Lower B"],
+    "Legs & Cardio": ["Legs A","Cardio","Legs B","Cardio"]
   };
   // training days in a row before rest is suggested
-  const restAfter = () => splitKind(splitOf(prof()))==="Upper Lower" ? 2 : 3;
+  const restAfterFor = kind => kind==="Push Pull Legs" || !kind ? 3 : 2;
+  const restAfter = () => restAfterFor(splitKind(splitOf(prof())));
   // which of the three a saved split counts as (older Upper/Lower variants still count as Upper Lower)
   const splitKind = cur => {
     const days = cur.filter(d=>d!=="Rest" && d!=="Cardio");
     if(days.length && days.every(d=>/^(Upper|Lower)\b/.test(d))) return "Upper Lower";
-    return Object.keys(SPLITS).find(k=>SPLITS[k].join("|")===days.join("|")) || null;
+    return Object.keys(SPLITS).find(k=>SPLITS[k].filter(d=>d!=="Cardio").join("|")===days.join("|")) || null;
   };
   const BASE_TAGS = ["Chest & Shoulders","Back","Arms","Legs","Push","Pull","Upper","Lower","Full body","Cardio"];
   const tagsOf = e => e.tags && e.tags.length ? e.tags : (e.group ? [e.group] : []);
@@ -844,6 +846,9 @@ body.nodir .add,body.nodir .handle,body.nodir [data-act=delete]{display:none !im
     "back extensions":"glutes.max lowerback.erectors | hamstrings.*",
     "hamstring curl":"hamstrings.* | calves.gastroc",
     "hip abduction":"glutes.med",
+  "dead bug":"abs.rectus abs.obliques",
+  "reverse crunch":"abs.rectus | abs.obliques",
+  "seated calf raise":"calves.soleus | calves.gastroc",
   "plank":"abs.rectus abs.obliques | shoulders.front glutes.max",
   "side-lying leg raise":"glutes.med",
     "monster walks":"glutes.med | glutes.max",
@@ -984,7 +989,7 @@ body.nodir .add,body.nodir .handle,body.nodir [data-act=delete]{display:none !im
 
   // Settings: how often a split hits each muscle per week
   function splitCoverage(name){
-    const days = SPLITS[name], cycle = days.length + days.length / (name==="Upper Lower" ? 2 : 3);
+    const days = SPLITS[name], cycle = days.length + days.length / restAfterFor(name);
     const head = {}, grp = {}, by = {}, unmapped = new Set();
     days.forEach(d=>{
       const cv = coverage(dayIds(d).map(exById).filter(e=>e && visible(e)));
@@ -999,7 +1004,7 @@ body.nodir .add,body.nodir .handle,body.nodir [data-act=delete]{display:none !im
   let covDay = null;   // null = whole cycle, else one day of the split
   const names = gs => gs.map(g=>MUSCLES[g].n).join(", ");
   function dayInfo(){
-    const days = splitOf(prof()).filter(d=>d!=="Rest");
+    const days = [...new Set(splitOf(prof()).filter(d=>d!=="Rest"))];
     const row = d => { const c = dayIds(d).length, gym = (prof().gyms||{})[d];
       return `<li><span>${esc(d)}${gym ? `<small>${esc(gym)}</small>` : ""}</span><b>${c} exercise${c===1?"":"s"}</b></li>`; };
     return `<ul class="dayinfo">${(covDay ? [covDay] : days).map(row).join("")}</ul>`;
@@ -1378,7 +1383,7 @@ body.nodir .add,body.nodir .handle,body.nodir [data-act=delete]{display:none !im
   function renderSplitBox(){
     const me = prof(), cur = splitOf(me), can = canWriteProfile(me.id), kind = splitKind(cur);
     $("#setTitle").textContent = `${me.name}'s settings`;
-    const days = cur.filter(d=>d!=="Rest");
+    const days = [...new Set(cur.filter(d=>d!=="Rest"))];
     if(covDay && !days.includes(covDay)) covDay = null;
     const chip = (d, label) => `<button class="utab" role="tab" data-cday="${esc(d)}" aria-selected="${(covDay||"")===d}">${label}</button>`;
     const chev = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
@@ -1521,7 +1526,7 @@ body.nodir .add,body.nodir .handle,body.nodir [data-act=delete]{display:none !im
     $("#fMaxLabel").textContent = `${prof().name}'s current max (PR)`;
     ["#fName","#fUnit","#fNewTag","#addTagBtn"].forEach(k=>$(k).disabled = !role.all);
     $("#dlgTitle").textContent = !role.all ? `${prof().name}'s PR` : ex ? "Edit exercise" : "Add exercise";
-    $("#fUnit").value = ex && ["kg/side","sec","min","km"].includes(ex.unit) ? ex.unit : (!ex && filter==="Cardio" ? "min" : "kg");
+    $("#fUnit").value = ex && ["kg/side","reps","sec","min","km"].includes(ex.unit) ? ex.unit : (!ex && filter==="Cardio" ? "min" : "kg");
     $("#dlg").showModal();
   }
   let pickTags = [];
