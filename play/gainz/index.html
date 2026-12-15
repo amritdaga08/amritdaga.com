@@ -237,7 +237,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .plan .link{color:inherit;min-height:0}
 
 /* date stepper */
-.datebar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.status{background:var(--open-bg);color:var(--open-fg);border-radius:var(--r5);padding:12px 12px 20px;margin-bottom:var(--s4)}
+.status.rest{background:none;color:var(--bark);padding:0 0 4px}
+.status.back{background:color-mix(in srgb,var(--sun) 12%,var(--paper));color:var(--bark);border:1px solid color-mix(in srgb,var(--sun) 35%,transparent)}
+.status .plan{background:none;color:inherit;border:0;padding:4px 8px 0;margin:0}
+.status.rest .plan{padding:4px 0 0}
+.datebar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.status .nav{width:40px;height:40px;background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 22%,transparent)}
+.status .datepick{min-height:40px;background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 22%,transparent)}
+.status .datepick.is-today{border-color:color-mix(in srgb,currentColor 55%,transparent);box-shadow:none}
+.status .datepick b{font-size:17px}
 .nav{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--bark);font-size:20px;line-height:0;cursor:pointer;transition:border-color .2s,background .2s}
 .nav:hover:not(:disabled){border-color:var(--sage);background:var(--linen)}
 .nav:disabled{opacity:.35;cursor:default}
@@ -564,8 +573,7 @@ dialog:focus{outline:none}
   <div class="ronote" id="roNote" hidden></div>
   <div class="tabs" role="tablist"><button class="tab" role="tab" data-view="workout" aria-selected="true">Workout</button><button class="tab" role="tab" data-view="history" aria-selected="false">History</button></div>
   <section id="workoutView">
-    <div class="datebar"><button class="nav" id="prevDay" aria-label="Previous day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="datepick"><b id="dateLabel"></b><input type="date" id="wDate" aria-label="Workout date"></div><button class="nav" id="nextDay" aria-label="Next day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
-    <div id="plan"></div>
+    <section id="status" class="status">    <div class="datebar"><button class="nav" id="prevDay" aria-label="Previous day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="datepick"><b id="dateLabel"></b><input type="date" id="wDate" aria-label="Workout date"></div><button class="nav" id="nextDay" aria-label="Next day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div id="plan"></div></section>
     <nav class="chips" id="chips" aria-label="Workout days"></nav>
     <main class="list" id="list"></main>
     <button class="add" id="addBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add exercise</button>
@@ -834,7 +842,8 @@ dialog:focus{outline:none}
       : isRestDay ? esc(isRest(ad()) ? "Marked as rest day." : (p && p.rest ? p.note : "Rest day."))
       : esc(n ? `${n} exercise${n===1?"":"s"}` : "No exercises yet");
     const cls = tone || (isRestDay ? "rest" : "");
-    $("#plan").innerHTML = `<div class="plan ${cls}"><span>${esc(label)}</span><b>${isRestDay ? "Rest" : esc(dayLabel(filter))}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
+    $("#status").className = "status " + cls;
+    $("#plan").innerHTML = `<div class="plan">${label && label!=="Today" ? `<span>${esc(label)}</span>` : ""}<b>${isRestDay ? "Rest" : esc(dayLabel(filter))}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
   }
   function markRest(){
     const lift = l => mine(l) && !l.base && l.date===ad() && !isCardio(exById(l.exId)||{});
