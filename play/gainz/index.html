@@ -436,7 +436,44 @@ body.nodir [data-act=libdel]{display:none !important}
 .custbox h3{margin:0 0 4px;font:600 15px var(--body);color:var(--bark)}
 .custbox p{margin:0 0 var(--s3);font-size:13px;color:var(--bark-soft)}
 .custdays{list-style:none;margin:0 0 var(--s3);padding:0;border:1px solid var(--rule);border-radius:var(--r4);overflow:hidden}
-.custdays li{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);border-top:1px solid var(--rule)}
+.custdays li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);padding:var(--s3) var(--s4);border-top:1px solid var(--rule)}
+.switch{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:26px;margin:0;border-radius:13px;background:var(--rule);position:relative;cursor:pointer;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--paper);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.switch:checked{background:var(--moss)}
+.switch:checked::after{transform:translateX(18px)}
+.switch:focus-visible{outline:2px solid var(--moss-ink);outline-offset:2px}
+.custdays input.switch[type=checkbox]{width:44px;height:26px;min-height:0;padding:0;border:0;border-radius:13px;background:var(--rule)}
+.custdays input.switch[type=checkbox]:checked{background:var(--moss)}
+.mchips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:56px}
+.mchips .chip{padding:6px 10px;min-height:32px;font-size:13px}
+.mchips .chip[aria-pressed=false]{background:var(--paper);border-color:var(--rule);color:var(--bark-soft);text-decoration:line-through;font-weight:500}
+.mchips .chip{-webkit-tap-highlight-color:transparent}
+.custdays li.off .mchips{display:none}
+#libSheet[open]{display:flex;flex-direction:column;height:85vh;height:85dvh;overflow:hidden;padding-bottom:0}
+#libSheet .libsearch{flex:none;position:relative;margin:0 0 var(--s3)}
+#libSheet .libsearch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--bark-soft);pointer-events:none}
+#libSheet .libsearch input{width:100%;font:400 16px var(--body);color:var(--bark);background:var(--linen);border:1.5px solid transparent;border-radius:12px;padding:12px 16px 12px 40px;min-height:44px}
+#libSheet .libsearch input:focus-visible{outline:2px solid var(--moss-ink);outline-offset:0}
+.liblist{overflow-y:auto;flex:1;min-height:0;margin:0 calc(-1 * var(--s2));padding:0 var(--s2) var(--s4)}
+.libgrp h4{margin:var(--s4) 0 var(--s1);font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--moss-ink)}
+.librow{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);width:100%;min-height:48px;padding:var(--s2) var(--s3);border:0;border-radius:12px;background:transparent;color:var(--bark);font:500 15px var(--body);text-align:left;cursor:pointer}
+.librow:hover{background:var(--linen)}
+.librow small{flex:none;font-size:12px;color:var(--bark-soft);font-weight:400}
+.librow:disabled{cursor:default;color:var(--bark-soft)}
+.librow:disabled:hover{background:transparent}
+.libnone{padding:24px 8px;text-align:center;color:var(--bark-soft)}
+.daylist{list-style:none;margin:0;padding:0;border:1px solid var(--rule);border-radius:var(--r4);overflow:hidden;background:var(--paper)}
+.daylist li{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2) var(--s1) var(--s4);border-top:1px solid var(--rule);min-height:52px}
+.daylist li:first-child{border-top:0}
+.daylist li>span{flex:1;min-width:0;font-size:15px}
+.daylist li>span small{display:block;font-size:12px;color:var(--fire)}
+.daylist .ib{flex:none;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--bark-soft);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.daylist .ib:disabled{opacity:.3;cursor:default}
+.daylist .ib:focus-visible{outline:2px solid var(--moss-ink)}
+.daylist .ib.rm{color:var(--fire)}
+.dayedit{display:flex;flex-direction:column;gap:var(--s3)}
+.dayedit .btn{align-self:flex-start;min-height:44px;font-size:14px}
+.daynote{margin:0;font-size:13px;color:var(--bark-soft)}
 .custdays li:first-child{border-top:0}
 .custdays li.off .custname{color:var(--bark-soft);text-decoration:line-through}
 .custdays input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--open-bg);margin:0}
@@ -536,14 +573,15 @@ body.nodir [data-act=libdel]{display:none !important}
 
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
-<dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><label for="spName">Name</label><input id="spName" maxlength="30" autocomplete="off" placeholder="e.g. Legs &amp; Cardio"><label>Based on</label><div class="tagpick" id="spBase"></div><label>Days <span style="font-weight:400">(untick to leave a day out)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden>Delete</button><button type="button" class="btn ghost" id="spCancel">Cancel</button><button type="submit" class="btn">Save</button></div></form></dialog>
+<dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><h2 id="libTitle">Add exercise</h2><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
+<dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><label for="spName">Name</label><input id="spName" maxlength="30" autocomplete="off" placeholder="e.g. Upper Lower (Pooja)"><label>Based on</label><div class="tagpick" id="spBase"></div><label>Days <span style="font-weight:400">(switch a day off to leave it out, tap a muscle to exclude it)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden>Delete</button><button type="button" class="btn ghost" id="spCancel">Cancel</button><button type="submit" class="btn">Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
 <dialog id="askDlg"><h2 id="askTitle">Are you sure?</h2><p id="askMsg"></p><div class="drow"><button type="button" class="btn ghost" id="askNo">Cancel</button><button type="button" class="btn" id="askYes">OK</button></div></dialog>
 <dialog id="dlg">
   <form method="dialog" id="exForm">
     <h2 id="dlgTitle">Add exercise</h2>
     <label for="fName">Exercise</label><input id="fName" required>
-    <label>Type <span style="font-weight:400">(which days it suits)</span></label><div class="tagpick" id="tagPick" role="radiogroup" aria-label="Type"></div>
+    <div class="tagpick" id="tagPick" hidden></div>
     <label for="fUnit">Measured in</label>
     <select id="fUnit"><option value="kg">kg (0 for bodyweight)</option><option value="kg/side">kg per side</option><option value="sec">seconds</option><option value="min">minutes</option><option value="km">km</option></select>
     <label for="fMax" id="fMaxLabel">Your current max (PR)</label><input id="fMax" type="number" inputmode="decimal" step="0.5" min="0" placeholder="Optional">
@@ -589,10 +627,10 @@ body.nodir [data-act=libdel]{display:none !important}
   };
   const dayType0 = n => (/^(Upper|Lower|Push|Pull|Legs)\b/.exec(n)||[])[1] || n;
   // a split's definition: built-in, or one the owner created (a variant of a built-in: days on or off, renamed, cardio days added)
-  const defOf = k => SPLITS[k] ? {id:k, name:k, base:k, days:SPLITS[k].map(n=>({name:n, type:dayType0(n), on:true, cardio:false}))} : ((state.splits||[]).find(x=>x.id===k) || null);
+  const defOf = k => SPLITS[k] ? {id:k, name:k, base:k, days:SPLITS[k].map(n=>({name:n, type:dayType0(n), on:true, exclude:[]}))} : ((state.splits||[]).find(x=>x.id===k) || null);
   const legacyKind = x => { const d = (x.split||x.rotation||[]).filter(s=>s!=="Rest" && s!=="Cardio"); return d.join("|")==="Push|Pull|Legs" ? "Push Pull Legs" : "Upper Lower"; };
   const kindOf = x => (x.kind && defOf(x.kind)) ? x.kind : legacyKind(x);
-  const daysOf = def => { const out = []; def.days.forEach(d=>{ if(d.on){ out.push(d.name); if(d.cardio) out.push("Cardio"); } }); return out; };
+  const daysOf = def => def.days.filter(d=>d.on).map(d=>d.name);
   const splitOf = x => { const days = daysOf(defOf(kindOf(x))); return days.length ? days : SPLITS["Upper Lower"].slice(); };
   const splitKind = () => kindOf(prof());
   const splitName = k => (defOf(k)||{}).name || k;
@@ -729,9 +767,17 @@ body.nodir [data-act=libdel]{display:none !important}
   const canWriteProfile = id => role.all || id === "anshul" || id === "wife";
   const ro = () => !canWriteProfile(prof().id);
   const myExercises = () => state.exercises.filter(e=>visible(e) && !e.gone);
-  const canEditEx = ex => role.all || (!!ex && ex.by===prof().id && !ro());
+  const canEditEx = ex => role.all;
 
-  const exById = id => state.exercises.find(e=>e.id===id);
+  // The library: the household's own exercises plus a public-domain catalog (free-exercise-db), each tagged to muscles.
+  let CATALOG = [];
+  const catById = new Map();
+  const exById = id => state.exercises.find(e=>e.id===id) || catById.get(id);
+  fetch("catalog.json").then(r=>r.ok ? r.json() : []).then(list=>{
+    CATALOG = list.map(c=>({id:c.i, name:c.n, m:c.m, eq:c.e, unit:"kg", cat:true}));
+    CATALOG.forEach(c=>catById.set(c.id, c));
+    render(); if($("#setSheet").open) renderSplitBox();
+  }).catch(()=>{});
   const doneToday = id => state.logs.some(l=>l.exId===id && mine(l) && !l.base && l.date===ad());
 
   function sessions(){
@@ -909,7 +955,15 @@ body.nodir [data-act=libdel]{display:none !important}
     }));
     return out;
   };
-  const musclesOf = ex => parseSpec(EX_MUSCLES[(ex.name||"").trim().toLowerCase()]);
+  const musclesOf = ex => parseSpec(ex.m || EX_MUSCLES[(ex.name||"").trim().toLowerCase()]);
+  const isCardio = ex => ex.unit==="min" || ex.unit==="km";
+  const mainGroupsOf = ex => [...new Set(musclesOf(ex).filter(x=>x.w===1).map(x=>x.g))];
+  // muscle groups each kind of day trains; a split can exclude some per day (by an exercise's main muscles only)
+  const TYPE_GROUPS = {Upper:["chest","shoulders","traps","upperback","lats","biceps","triceps","forearms","abs"], Lower:["quads","hamstrings","glutes","adductors","calves","tibialis","lowerback","abs"], Push:["chest","shoulders","triceps","abs"], Pull:["lats","upperback","traps","biceps","forearms","shoulders","abs"], Cardio:["abs"]};
+  TYPE_GROUPS.Legs = TYPE_GROUPS.Lower;
+  const dayDef = d => defOf(kindOf(prof())).days.find(x=>x.name===d);
+  const excludedFor = d => ((dayDef(d)||{}).exclude) || [];
+  const allowedOn = (ex, d) => !mainGroupsOf(ex).some(g=>excludedFor(d).includes(g));
   function coverage(exList){
     const head = {}, grp = {}, by = {}, unmapped = [];
     exList.forEach(ex=>{
@@ -1126,10 +1180,9 @@ body.nodir [data-act=libdel]{display:none !important}
           : `<div class="restpanel"><b>Rest?</b><p>Mark ${dayName} as a rest day.</p><button class="btn" data-act="rest">Mark ${dayName} as rest</button></div>`;
       return;
     }
-    const exs = dayIds(filter).map(exById).filter(e=>e && visible(e));
-    const archAll = archiveOf(filter);
-    const archKey = pid+"|"+filter;
-    const archOpenNow = archOpen[archKey]===undefined ? archAll.some(e=>doneToday(e.id)) : archOpen[archKey];
+    const planned = dayIds(filter);
+    const extraIds = [...new Set([...(((prof().extras)||{})[ad()]||[]), ...state.logs.filter(l=>mine(l) && !l.base && l.date===ad() && l.day===filter).map(l=>l.exId)])].filter(id=>!planned.includes(id));
+    const exs = planned.concat(extraIds).map(exById).filter(e=>e && visible(e));
     const byName = id => (state.profiles.find(x=>x.id===id)||{}).name || "someone";
     const exHtml = (ex, kind) => {
       const ls = logsFor(ex.id), first = ls[0];
@@ -1146,7 +1199,6 @@ body.nodir [data-act=libdel]{display:none !important}
       const others = rot().filter(d=>d!==filter && dayIds(d).includes(ex.id));
       return `<section class="ex ${open?"open":""}${kind?" "+kind:""}" data-id="${ex.id}"${kind==="arch" ? ` data-name="${esc(ex.name.toLowerCase())}"` : ""}>
         <div class="ex-row">
-          ${kind==="arch" ? `<button class="handle" data-handle aria-label="Add ${esc(ex.name)} to ${esc(filter)}: drag it up, or press the up arrow" title="Drag up to add to ${esc(filter)}">⋮⋮</button>` : kind ? "" : `<button class="handle" data-handle aria-label="Reorder ${esc(ex.name)}. Use arrow keys to move." title="Drag to reorder">⋮⋮</button>`}
           <button class="ex-name" data-act="toggle" aria-expanded="${open}">${esc(ex.name)}<small class="${diff>0||done?"up":""}">${sub}</small></button>
           <div class="val">
             <input type="number" inputmode="decimal" step="0.5" min="0" value="${cur?fmt(toDisp(cur.value,ex,filter)):""}" ${ro()?"readonly":""} aria-label="${esc(ex.name)} max" data-cur="${cur?fmt(toDisp(cur.value,ex,filter)):""}">
@@ -1161,24 +1213,16 @@ body.nodir [data-act=libdel]{display:none !important}
           ${ls.length ? `<ul class="hist">${ls.slice(-8).reverse().map(l=>`<li><span>${l.base?"Starting max":niceDate(l.date)}</span><b>${fmtW(l.value, ex, filter)}</b></li>`).join("")}</ul>` : ""}
           <div class="links">
             <button class="link" data-act="edit">${canEditEx(ex) ? "Edit" : "Set PR"}</button>
-            ${kind ? "" : `<button class="link" data-act="remove">Remove from ${esc(filter)}</button>`}
-            ${canEditEx(ex) ? `<button class="link danger" data-act="libdel">Delete from library</button>` : ""}
+            ${extraIds.includes(ex.id) && !doneToday(ex.id) ? `<button class="link" data-act="unextra">Remove</button>` : ""}
           </div>
         </div>
       </section>`;
     };
-    const mainHtml = exs.length ? exs.map(ex=>exHtml(ex,false)).join("") : `<div class="empty">No ${esc(filter)} exercises yet. Tap Add exercise below.</div>`;
-    let archHtml = "";
-    if(archAll.length){
-      const list = archAll.slice().sort((a,b)=>a.name.localeCompare(b.name));
-      const findIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`;
-      archHtml = `<div class="archbar"><button class="archtoggle" data-act="archive" aria-expanded="${archOpenNow}"><span>Archive · ${archAll.length}</span><svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>`
-        + (archOpenNow ? `<div class="archsearch">${findIcon}<input type="search" id="archQ" placeholder="Search ${archAll.length} exercises" aria-label="Search the archive" autocomplete="off" value="${esc(archQ)}"></div><div class="archgrp">${list.map(ex=>exHtml(ex,"arch")).join("")}</div><p class="archnone" hidden>No exercises match.</p>` : "");
-    }
+    const mainHtml = exs.length ? exs.map(ex=>exHtml(ex,false)).join("") : `<div class="empty">Nothing on ${esc(filter)} yet. Tap Add exercise below to add one for today.</div>`;
+    const archHtml = "";
     const fin = ((prof().cardioAfter)||[]).includes(filter) ? myExercises().filter(e=>moveOf(e)==="Cardio" && !exs.includes(e)) : [];
     const finHtml = fin.length ? `<div class="cathead">Cardio finisher · 10 min</div>` + fin.map(ex=>exHtml(ex,"fin")).join("") : "";
-    $("#list").innerHTML = mainHtml + finHtml + archHtml;
-    filterArch();
+    $("#list").innerHTML = mainHtml + finHtml;
   }
   let archQ = "", archFind = false;
   function filterArch(){
@@ -1357,7 +1401,7 @@ body.nodir [data-act=libdel]{display:none !important}
     const mus = e.target.closest("#cov [data-mus]"); if(mus){ covSel.wk = covSel.wk===mus.dataset.mus ? null : mus.dataset.mus; tapped(); renderCoverage(); return; }
     const chip = e.target.closest(".chip[data-g]"); if(chip){ filter = chip.dataset.g; userPicked = true; openId=null; render(); return; }
     const a = e.target.closest("[data-act]"); if(!a) return;
-    const WRITE = ["unit","save","tick","rest","unrest","editday","deleteday","logday","edit","remove","addto","libdel","saveEdit"];
+    const WRITE = ["unit","save","tick","rest","unrest","editday","deleteday","logday","edit","remove","addto","libdel","unextra","saveEdit"];
     if(WRITE.includes(a.dataset.act) && ro()){ toast(`${prof().name}'s profile is view only`); return; }
     const card = a.closest(".ex"), ex = card && exById(card.dataset.id);
     switch(a.dataset.act){
@@ -1396,6 +1440,7 @@ body.nodir [data-act=libdel]{display:none !important}
       case "cancelEdit": cancelEdit(); break;
       case "logday": setDate(selDate); view = "workout"; render(); window.scrollTo(0,0); break;
       case "addto": addToDay(ex.id, dayIds(filter).length); break;
+      case "unextra": { const x = {...(prof().extras||{})}; x[ad()] = (x[ad()]||[]).filter(i=>i!==ex.id); if(!x[ad()].length) delete x[ad()]; prof().extras = x; openId = null; persist(); render(); break; }
       case "remove": {
         const d0 = filter;
         ask(`${ex.name} moves to ${prof().name}'s ${d0} archive. Its history stays, and everyone else's days stay as they are.`, "Remove", `Remove from ${d0}?`).then(ok=>{ if(ok){ const l = ensureList(d0); prof().dayEx = {...prof().dayEx, [d0]: l.filter(x=>x!==ex.id)}; openId = null; persist(); render(); } });
@@ -1450,7 +1495,7 @@ body.nodir [data-act=libdel]{display:none !important}
   function renderSplitBox(){
     const me = prof(), cur = splitOf(me), can = canWriteProfile(me.id), kind = splitKind();
     $("#setTitle").textContent = `${me.name}'s settings`;
-    const days = [...new Set(cur.filter(d=>d!=="Rest"))];
+    const days = [...new Set(cur.filter(d=>d!=="Rest")), "Cardio"].filter((d,i,a)=>a.indexOf(d)===i);
     if(covDay && !days.includes(covDay)) covDay = null;
     const chip = (d, label) => `<button class="utab" role="tab" data-cday="${esc(d)}" aria-selected="${(covDay||"")===d}">${label}</button>`;
     const chev = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
@@ -1460,9 +1505,29 @@ body.nodir [data-act=libdel]{display:none !important}
       <div class="splitrow">
         <div class="daychips utabs" role="tablist" aria-label="Show coverage for">${chip("", "All")}${days.map(d=>chip(d, esc(d))).join("")}</div>
       </div>
+      ${covDay ? dayEditor(covDay) : ""}
       ${renderSplitCoverage(kind)}`;
     nudgeFigs($("#splitBox"));
   }
+  // the selected day's exercises; only the owner changes them
+  function dayEditor(d){
+    const ids = dayIds(d), can = role.all;
+    const up = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>`;
+    const dn = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+    const x = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+    const rows = ids.map((id,i)=>{ const ex = exById(id); const bad = !allowedOn(ex, d);
+      return `<li><span>${esc(ex.name)}${bad ? `<small>Works an excluded muscle</small>` : ""}</span>${can ? `<button class="ib" data-dl="up" data-id="${esc(id)}" ${i?"":"disabled"} aria-label="Move ${esc(ex.name)} up">${up}</button><button class="ib" data-dl="down" data-id="${esc(id)}" ${i<ids.length-1?"":"disabled"} aria-label="Move ${esc(ex.name)} down">${dn}</button><button class="ib rm" data-dl="rm" data-id="${esc(id)}" aria-label="Remove ${esc(ex.name)} from ${esc(d)}">${x}</button>` : ""}</li>`; }).join("");
+    return `<div class="dayedit">${ids.length ? `<ul class="daylist">${rows}</ul>` : `<p class="daynote">No exercises on ${esc(d)} yet.</p>`}${can ? `<button class="btn ghost" data-dl="add">+ Add exercise</button>` : `<p class="daynote">Only the owner can change the exercises in a split.</p>`}</div>`;
+  }
+  $("#splitBox").addEventListener("click", e=>{
+    const b = e.target.closest("[data-dl]"); if(!b || !role.all || !covDay) return;
+    if(b.dataset.dl==="add"){ openLibrary("split", covDay); return; }
+    const l = ensureList(covDay).slice(), i = l.indexOf(b.dataset.id); if(i<0) return;
+    if(b.dataset.dl==="rm") l.splice(i,1);
+    else { const j = b.dataset.dl==="up" ? i-1 : i+1; if(j<0 || j>=l.length) return; [l[i], l[j]] = [l[j], l[i]]; }
+    prof().dayEx = {...prof().dayEx, [covDay]: l}; persist(); renderSplitBox(); render();
+    const again = $(`#splitBox [data-dl="${b.dataset.dl}"][data-id="${b.dataset.id}"]`); again && !again.disabled && again.focus();
+  });
   // Creating or editing a split (owner only). Splits are shared: anyone can pick one.
   let spDraft = null;
   function openSplitDlg(id){
@@ -1474,9 +1539,10 @@ body.nodir [data-act=libdel]{display:none !important}
   }
   function renderSpDlg(){
     $("#spBase").innerHTML = Object.keys(SPLITS).map(k=>`<button type="button" class="chip" data-spbase="${esc(k)}" aria-pressed="${k===spDraft.base}" ${spDraft.id?"disabled":""}>${esc(k)}</button>`).join("");
-    $("#spDays").innerHTML = spDraft.days.map((d,i)=>`<li class="${d.on?"":"off"}"><input type="checkbox" data-spd="on" data-i="${i}" ${d.on?"checked":""} aria-label="Include ${esc(d.name)}"><input class="custname" data-spd="name" data-i="${i}" value="${esc(d.name)}" maxlength="20" aria-label="Name of this ${esc(d.type)} day"><label class="cc"><input type="checkbox" data-spd="cardio" data-i="${i}" ${d.cardio?"checked":""}>Cardio after</label></li>`).join("");
+    $("#spDays").innerHTML = spDraft.days.map((d,i)=>`<li class="${d.on?"":"off"}"><input type="checkbox" role="switch" class="switch" data-spd="on" data-i="${i}" ${d.on?"checked":""} aria-label="Include ${esc(d.name)}"><input class="custname" data-spd="name" data-i="${i}" value="${esc(d.name)}" maxlength="20" aria-label="Name of this ${esc(d.type)} day"><div class="mchips" role="group" aria-label="Muscles on ${esc(d.name)}">${(TYPE_GROUPS[d.type]||[]).map(g=>`<button type="button" class="chip" data-spm="${g}" data-i="${i}" aria-pressed="${!(d.exclude||[]).includes(g)}">${esc(MUSCLES[g].n)}</button>`).join("")}</div></li>`).join("");
   }
   $("#spBase").addEventListener("click", e=>{ const b = e.target.closest("[data-spbase]"); if(!b || b.disabled) return; spDraft.base = b.dataset.spbase; spDraft.days = defOf(spDraft.base).days; renderSpDlg(); });
+  $("#spDays").addEventListener("click", e=>{ const b = e.target.closest("[data-spm]"); if(!b) return; const d = spDraft.days[+b.dataset.i], g = b.dataset.spm; d.exclude = (d.exclude||[]).includes(g) ? d.exclude.filter(x=>x!==g) : [...(d.exclude||[]), g]; b.setAttribute("aria-pressed", String(!d.exclude.includes(g))); });
   $("#spDays").addEventListener("change", e=>{ const t = e.target.closest("[data-spd]"); if(!t) return; const d = spDraft.days[+t.dataset.i]; if(t.dataset.spd==="name") d.name = t.value.trim(); else { d[t.dataset.spd] = t.checked; t.closest("li").classList.toggle("off", !d.on); } });
   $("#spCancel").onclick = () => $("#spDlg").close();
   $("#spForm").addEventListener("input", ()=>{ $("#spErr").textContent = ""; });
@@ -1489,10 +1555,11 @@ body.nodir [data-act=libdel]{display:none !important}
     if(!spDraft.days.some(d=>d.on)) return err("Keep at least one day.");
     const nm = spDraft.days.map(d=>d.name);
     if(nm.some(n=>!n)) return err("Every day needs a name.");
-    if(nm.some(n=>/^(cardio|rest)$/i.test(n))) return err("Cardio and Rest are added for you. Pick another day name.");
+    if(nm.some(n=>/^(cardio|rest)$/i.test(n))) return err("Cardio and Rest are always there. Pick another day name.");
     if(new Set(nm.map(n=>n.toLowerCase())).size !== nm.length) return err("Each day needs a different name.");
     const old = spDraft.id && (state.splits||[]).find(x=>x.id===spDraft.id);
-    const def = {id: spDraft.id || "sp_"+uid(), name, base: spDraft.base, days: spDraft.days.map(d=>({name:d.name, type:d.type, on:!!d.on, cardio:!!d.cardio}))};
+    if(spDraft.days.some(d=>d.on && (TYPE_GROUPS[d.type]||[]).length && (TYPE_GROUPS[d.type]||[]).every(g=>(d.exclude||[]).includes(g)))) return err("Each day needs at least one muscle group.");
+    const def = {id: spDraft.id || "sp_"+uid(), name, base: spDraft.base, days: spDraft.days.map(d=>({name:d.name, type:d.type, on:!!d.on, exclude:(d.exclude||[]).slice()}))};
     if(old){
       // a renamed day keeps everyone's exercise list and gym for it
       old.days.forEach((d,i)=>{ const nn = def.days[i].name; if(nn===d.name) return; state.profiles.forEach(p=>{ if(p.dayEx && p.dayEx[d.name] && !p.dayEx[nn]) p.dayEx = {...p.dayEx, [nn]: p.dayEx[d.name].slice()}; if(p.gyms && p.gyms[d.name] && !p.gyms[nn]) p.gyms = {...p.gyms, [nn]: p.gyms[d.name]}; }); });
@@ -1662,7 +1729,53 @@ body.nodir [data-act=libdel]{display:none !important}
     const b = e.target.closest("[data-move]"); if(!b || b.disabled) return;
     pickMove = b.dataset.move; renderTagPick(true);
   });
-  $("#addBtn").onclick = () => { try{ openDialog(); } catch(err){ toast(`Couldn't open: ${(err && err.message) || err}`); console.error(err); } };
+  $("#addBtn").onclick = () => { try{ openLibrary("today", filter); } catch(err){ toast(`Couldn't open: ${(err && err.message) || err}`); console.error(err); } };
+  // Library sheet: every exercise grouped by its main muscle. "today" adds to this date only; "split" adds to a day of the split.
+  let libMode = null, libDay = null;
+  const libGroupOf = ex => isCardio(ex) ? "cardio" : (mainGroupsOf(ex)[0] || "other");
+  function libraryList(){
+    const own = state.exercises.filter(e=>!e.gone);
+    const ownIds = new Set(own.map(e=>e.id));
+    return own.concat(CATALOG.filter(c=>!ownIds.has(c.id)));
+  }
+  function openLibrary(mode, day){
+    if(mode==="today" ? ro() : !role.all) return;
+    libMode = mode; libDay = day;
+    $("#libTitle").textContent = mode==="today" ? `Add to today · ${day}` : `Add to ${day}`;
+    $("#libQ").value = "";
+    renderLibrary();
+    $("#libSheet").showModal(); $("#libList").scrollTop = 0;
+  }
+  function renderLibrary(){
+    const d = libDay, t = typeOfDay(d), want = TYPE_GROUPS[t] || [];
+    const taken = new Set(libMode==="today" ? [...dayIds(d), ...(((prof().extras)||{})[ad()]||[])] : dayIds(d));
+    const by = {};
+    libraryList().forEach(ex=>{ if(!allowedOn(ex, d)) return; (by[libGroupOf(ex)] ||= []).push(ex); });
+    const keys = Object.keys(MUSCLES).concat(["cardio"]).filter(k=>by[k]);
+    const order = t==="Cardio" ? ["cardio", ...keys.filter(k=>k!=="cardio")] : [...want.filter(k=>by[k]), ...keys.filter(k=>!want.includes(k))];
+    const name = k => k==="cardio" ? "Cardio" : MUSCLES[k].n;
+    $("#libList").innerHTML = order.map(k=>{
+      const rows = by[k].sort((a,b)=>(a.cat?1:0)-(b.cat?1:0) || a.name.localeCompare(b.name));
+      return `<section class="libgrp"><h4>${esc(name(k))}</h4>${rows.map(ex=>`<button class="librow" data-lib="${esc(ex.id)}" data-name="${esc(ex.name.toLowerCase())}" ${taken.has(ex.id)?"disabled":""}><span>${esc(ex.name)}</span><small>${taken.has(ex.id) ? "Added" : esc(ex.eq && ex.eq!=="other" ? ex.eq : "")}</small></button>`).join("")}</section>`;
+    }).join("") + `<p class="libnone" hidden>No exercises match.</p>`;
+  }
+  $("#libQ").addEventListener("input", ()=>{
+    const q = $("#libQ").value.trim().toLowerCase(); let any = false;
+    $("#libList").querySelectorAll(".libgrp").forEach(g=>{ let n = 0; g.querySelectorAll(".librow").forEach(b=>{ const hit = !q || b.dataset.name.includes(q); b.hidden = !hit; if(hit) n++; }); g.hidden = !n; if(n) any = true; });
+    $("#libList .libnone").hidden = any;
+  });
+  $("#libSheet").addEventListener("click", e=>{
+    if(e.target === $("#libSheet")){ $("#libSheet").close(); return; }
+    const b = e.target.closest("[data-lib]"); if(!b || b.disabled) return;
+    const ex = exById(b.dataset.lib); if(!ex) return;
+    if(libMode==="today"){
+      const x = {...(prof().extras||{})}; x[ad()] = [...new Set([...(x[ad()]||[]), ex.id])]; prof().extras = x;
+      $("#libSheet").close(); persist(); render(); toast(`${ex.name} added for today`);
+    } else {
+      const l = ensureList(libDay); if(!l.includes(ex.id)) prof().dayEx = {...prof().dayEx, [libDay]: [...l, ex.id]};
+      $("#libSheet").close(); persist(); renderSplitBox(); render(); toast(`${ex.name} added to ${libDay}`);
+    }
+  });
   $("#cancelBtn").onclick = () => $("#dlg").close();
   $("#exForm").addEventListener("submit", ev=>{
     try{ submitExercise(); }
@@ -1675,8 +1788,9 @@ body.nodir [data-act=libdel]{display:none !important}
     let target;
     if(editingId){
       // replace the object rather than editing it in place
-      const k = state.exercises.findIndex(x=>x.id===editingId);
-      if(canEditEx(state.exercises[k])){ const nx = {...state.exercises[k], ...d, tags:[d.move]}; delete nx.group; state.exercises = state.exercises.map((x,i)=>i===k?nx:x); }
+      let k = state.exercises.findIndex(x=>x.id===editingId);
+      if(k<0 && catById.get(editingId) && role.all){ const c = catById.get(editingId); state.exercises = [...state.exercises, {id:c.id, name:c.name, m:c.m, unit:c.unit, tags:[]}]; k = state.exercises.length-1; }
+      if(k>=0 && canEditEx(state.exercises[k])){ const nx = {...state.exercises[k], name:d.name, unit:d.unit}; delete nx.group; state.exercises = state.exercises.map((x,i)=>i===k?nx:x); }
       target = exById(editingId);
     }
     else {
