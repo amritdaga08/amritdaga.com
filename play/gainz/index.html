@@ -141,15 +141,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chip:disabled{opacity:.6;cursor:default}
 
 /* list card */
-.list{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r5);overflow:hidden}
-.ex{border-top:1px solid var(--rule);background:var(--paper);transition:transform .15s ease}
-.ex:first-child{border-top:0}
-.ex-row{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.list{border-bottom:1px solid var(--rule)}
+.ex{border-top:1px solid var(--rule);transition:transform .15s ease}
+.ex-row{display:flex;align-items:center;gap:12px;padding:12px 0}
+.ex.paired .ex-row,.ex.paired .detail{padding-left:14px}
 .ex-name{flex:1;min-width:0;background:none;border:0;padding:0;color:inherit;font:600 16px/1.3 var(--body);text-align:left;cursor:pointer}
 .ex-name small{display:block;margin-top:2px;font-weight:500;font-size:13px;color:var(--bark-soft)}
 .ex-name small.up{color:var(--sprout)}
 .val{display:flex;align-items:center;gap:8px}
-.val input{width:calc(4.5ch + 15px);text-align:right;font:600 20px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--bark);background:var(--linen);border:1.5px solid transparent;border-radius:12px;padding:4px 6px;min-height:44px}
+.val input{width:calc(4.5ch + 15px);text-align:right;font:600 20px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--bark);background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:4px 6px;min-height:44px}
 .val input:focus{border-color:var(--bark-soft);outline:none}
 .unit{flex:none;font-size:13px;color:var(--bark-soft);width:52px;white-space:nowrap;text-align:left}
 .unit.unitbtn{width:52px;min-height:44px;border:0;background:transparent;font:500 13px var(--body);color:var(--moss-ink);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;padding:0 2px;text-align:left}
@@ -158,8 +158,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tick:hover{border-color:var(--bark-soft);color:var(--bark-soft)}
 .tick.on{background:var(--open-bg);border-color:var(--open-bg);color:var(--open-fg)}
 .tick.on:active{transform:scale(.92)}
-.detail{display:none;padding:0 16px 16px}
-.trend{margin:2px 0 12px;padding:12px 12px 8px;border-radius:16px;background:var(--linen)}
+.detail{display:none;padding:0 0 16px}
+.trend{margin:2px 0 12px;padding:12px 12px 8px;border-radius:16px;background:var(--paper)}
 .trend figcaption{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--bark-soft)}
 .trend figcaption b{font-size:14px;letter-spacing:0;text-transform:none;color:var(--bark);font-variant-numeric:tabular-nums}
 .trend figcaption b.up{color:var(--sprout)} .trend figcaption b.down{color:var(--fire)}
@@ -295,10 +295,10 @@ body:not(.editing) .datepick input{pointer-events:none}
 .plan .nx{display:block}
 
 /* reorder */
-.ex.dragging{transition:none;position:relative;z-index:5;box-shadow:0 12px 28px -8px var(--lift);border-radius:var(--r4)}
+.ex.dragging{transition:none;position:relative;z-index:5;background:var(--paper);box-shadow:0 12px 28px -8px var(--lift);border-radius:var(--r4)}
 .handle{flex:none;width:28px;min-height:44px;margin-left:-8px;border:0;background:transparent;color:var(--bark-soft);font-size:18px;letter-spacing:-3px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center}
 .ex.dragging .handle{cursor:grabbing;color:var(--moss-ink)}
-.ex.pressing{background:var(--linen)}
+.ex.pressing{background:var(--paper)}
 body.is-dragging{user-select:none;-webkit-user-select:none}
 .editbar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--rule);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;justify-content:center;z-index:20;box-shadow:0 -10px 24px -12px var(--lift)}
 .editbar .btn{flex:1;max-width:260px}
@@ -327,7 +327,6 @@ dialog input:disabled,dialog select:disabled{background:var(--linen);border-colo
 dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 dialog.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:var(--r1);background:var(--rule);margin:0 auto 16px}
 dialog.sheet h2{font-size:24px;margin:0 0 12px}
-.histhint{margin:-6px 0 12px;font-size:13px;color:var(--bark-soft)}
 #histSheet .cal,#histSheet .summary{background:transparent}
 .day{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .dayact{display:grid;gap:8px}
@@ -584,8 +583,8 @@ dialog:focus{outline:none}
 
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
-<dialog id="histSheet" class="sheet" tabindex="-1" aria-labelledby="histTitle"><h2 id="histTitle">History</h2><p class="histhint">Tap a day to open it. Press and hold to move or delete it.</p><div id="historyView"></div></dialog>
-<dialog id="dayAct" aria-labelledby="dayActTitle"><h2 id="dayActTitle"></h2><div class="dayact"></div></dialog>
+<dialog id="histSheet" class="sheet" tabindex="-1" aria-labelledby="histTitle"><h2 id="histTitle">History</h2><div id="historyView"></div></dialog>
+<dialog id="dayAct" class="sheet" aria-labelledby="dayActTitle"><h2 id="dayActTitle"></h2><div class="dayact"></div></dialog>
 <dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><div class="libtop"><h2 id="libTitle">Add exercise</h2><button type="button" class="libclose" data-libclose aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
 <dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><p class="hint2" id="spFor"></p><label>Days <span style="font-weight:400">(tap a day to choose its muscles)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset to default</button><button type="submit" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
@@ -1221,7 +1220,7 @@ dialog:focus{outline:none}
     const shown = em ? em.moveTo : ad();
     wd.max = today(); wd.value = shown;
     const dl = new Date(shown+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
-    $("#dateLabel").textContent = (em && em.moveTo!==em.orig ? "Move to " : "") + (shown===today() ? `Today, ${dl}` : dl);
+    $("#dateLabel").textContent = (em && em.moveTo!==em.orig ? "Move to " : "") + (shown===today() ? `${dl} (Today)` : dl);
     $("#nextDay").disabled = shown >= today();
     document.querySelector(".datepick").classList.toggle("is-today", shown === today());
     if(em){
