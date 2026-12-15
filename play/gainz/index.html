@@ -1265,9 +1265,10 @@ dialog:focus{outline:none}
     view==="workout" ? renderWorkout() : renderHistory();
   }
 
-  function ask(msg, yes="OK", title="Are you sure?"){
+  // every question names both outcomes, so neither button is a guess
+  function ask(msg, yes, title, no){
     return new Promise(res=>{
-      const d = $("#askDlg"); $("#askTitle").textContent = title; $("#askMsg").textContent = msg; $("#askYes").textContent = yes;
+      const d = $("#askDlg"); $("#askTitle").textContent = title; $("#askMsg").textContent = msg; $("#askYes").textContent = yes; $("#askNo").textContent = no;
       const done = v => { d.close(); $("#askYes").onclick = $("#askNo").onclick = null; d.oncancel = null; res(v); };
       $("#askYes").onclick = () => done(true); $("#askNo").onclick = () => done(false);
       d.oncancel = e => { e.preventDefault(); done(false); };
@@ -1340,7 +1341,7 @@ dialog:focus{outline:none}
       activeDate = null; userPicked = false; filter = null; openId = null; selDate = null; covDay = null; covSel.set = null; covSel.wk = null; render();
       if(inSet) renderSplitBox(); else toast(`Switched to ${prof().name}`); return; }
     const tab = e.target.closest(".tab"); if(tab){
-      if(em && tab.dataset.view!=="workout"){ ask("You have unsaved changes to this day.", "Discard", "Discard changes?").then(ok=>{ if(ok) cancelEdit(); }); return; }
+      if(em && tab.dataset.view!=="workout"){ ask("You have unsaved changes to this day.", "Discard changes", "Discard changes?", "Keep editing").then(ok=>{ if(ok) cancelEdit(); }); return; }
       view = tab.dataset.view; render(); return; }
     const nav = e.target.closest("[data-cal]"); if(nav && !nav.disabled){ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +nav.dataset.cal, 1); render(); return; }
     const day = e.target.closest(".day[data-date]"); if(day && !day.disabled){ selDate = day.dataset.date; render(); return; }
@@ -1365,7 +1366,7 @@ dialog:focus{outline:none}
       case "rest": {
         const n = state.logs.filter(l=>mine(l) && !l.base && l.date===ad()).length;
         const doRest = () => { state.logs = state.logs.filter(l=>!mine(l) || l.base || l.date!==ad()); if(!isRest(ad())) rests().push(ad()); userPicked = true; filter = REST; persist(); render(); toast("Rest day logged"); };
-        if(n) ask(`You logged ${n} exercise${n>1?"s":""} on this day. Marking it as rest removes ${n>1?"them":"it"}.`, "Mark as rest", "Make this a rest day?").then(ok=>ok&&doRest());
+        if(n) ask(`You logged ${n} exercise${n>1?"s":""} on this day. Marking it as rest removes ${n>1?"them":"it"}.`, "Mark as rest", "Make this a rest day?", "Keep workout").then(ok=>ok&&doRest());
         else doRest();
         break;
       }
@@ -1374,7 +1375,7 @@ dialog:focus{outline:none}
       case "deleteday": {
         const n = state.logs.filter(l=>mine(l) && !l.base && l.date===selDate).length;
         const target = selDate;
-        ask(n ? `This removes everything logged on ${longDate(target)}.` : `This removes the rest day on ${longDate(target)}.`, "Delete", "Delete this day?").then(ok=>{
+        ask(n ? `This removes everything logged on ${longDate(target)}.` : `This removes the rest day on ${longDate(target)}.`, n ? "Delete workout" : "Delete rest day", "Delete this day?", "Keep it").then(ok=>{
           if(!ok) return;
           state.logs = state.logs.filter(l=>!mine(l) || l.base || l.date!==target);
           prof().rests = rests().filter(d=>d!==target);
@@ -1389,12 +1390,12 @@ dialog:focus{outline:none}
       case "unextra": { const x = {...(prof().extras||{})}; x[ad()] = (x[ad()]||[]).filter(i=>i!==ex.id); if(!x[ad()].length) delete x[ad()]; prof().extras = x; openId = null; persist(); render(); break; }
       case "remove": {
         const d0 = filter;
-        ask(`${ex.name} moves to ${prof().name}'s ${d0} archive. Its history stays, and everyone else's days stay as they are.`, "Remove", `Remove from ${d0}?`).then(ok=>{ if(ok){ const l = ensureList(d0); prof().dayEx = {...prof().dayEx, [d0]: l.filter(x=>x!==ex.id)}; openId = null; persist(); render(); } });
+        ask(`${ex.name} moves to ${prof().name}'s ${d0} archive. Its history stays, and everyone else's days stay as they are.`, "Remove", `Remove from ${d0}?`, "Keep it").then(ok=>{ if(ok){ const l = ensureList(d0); prof().dayEx = {...prof().dayEx, [d0]: l.filter(x=>x!==ex.id)}; openId = null; persist(); render(); } });
         break;
       }
       case "libdel":
         if(!canEditEx(ex)) return;
-        ask(`${ex.name} leaves the library and comes off every day it's on, for everyone. Logged history stays in the calendar.`, "Delete", "Delete from library?").then(ok=>{ if(ok){ ex.gone = true; openId = null; persist(); render(); toast(`${ex.name} deleted`); } });
+        ask(`${ex.name} leaves the library and comes off every day it's on, for everyone. Logged history stays in the calendar.`, "Delete exercise", "Delete from library?", "Keep it").then(ok=>{ if(ok){ ex.gone = true; openId = null; persist(); render(); toast(`${ex.name} deleted`); } });
         break;
     }
   });
@@ -1418,7 +1419,7 @@ dialog:focus{outline:none}
     if(moveTo !== orig){
       const moving = state.logs.filter(l=>mine(l) && !l.base && l.date===orig);
       const other = state.logs.filter(l=>mine(l) && !l.base && l.date===moveTo).length;
-      if((other || (isRest(moveTo) && moving.length)) && !(await ask(`${longDate(moveTo)} already has ${other ? other+" exercise"+(other>1?"s":"")+" logged" : "a rest day"}. Replace ${other?"matching exercises":"it"} with this workout?`, "Replace", "Day already logged"))) return;
+      if((other || (isRest(moveTo) && moving.length)) && !(await ask(`${longDate(moveTo)} already has ${other ? other+" exercise"+(other>1?"s":"")+" logged" : "a rest day"}. Replace ${other?"matching exercises":"it"} with this workout?`, "Replace", "Day already logged", "Pick another day"))) return;
       const ids = new Set(moving.map(l=>l.exId));
       state.logs = state.logs.filter(l=>!mine(l) || l.base || l.date!==moveTo || !ids.has(l.exId));
       moving.forEach(l=>l.date = moveTo);
@@ -1547,7 +1548,7 @@ dialog:focus{outline:none}
   $("#spDel").onclick = () => {
     const me = prof(), kind = spDraft && spDraft.kind; if(!kind) return;
     $("#spDlg").close();
-    ask(`${me.name}'s ${splitName(kind)} goes back to the standard days and muscles. Exercises added only for this version are removed; their own exercises and history stay.`, "Reset", "Reset split?").then(ok=>{ if(!ok) return;
+    ask(`${me.name}'s ${splitName(kind)} goes back to the standard days and muscles. Exercises added only for this version are removed; their own exercises and history stay.`, "Reset split", "Reset split?", "Keep edits").then(ok=>{ if(!ok) return;
       const ed = {...(me.splitEdits||{})}; delete ed[kind]; me.splitEdits = ed; me.split = splitOf(me); me.rotation = me.split.slice();
       userPicked = false; filter = null; covDay = null; persist(); renderSplitBox(); render(); toast(`${splitName(kind)} is back to default`); });
   };
