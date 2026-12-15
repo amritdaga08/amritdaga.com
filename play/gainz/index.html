@@ -240,7 +240,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .nav{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--bark);font-size:20px;line-height:0;cursor:pointer;transition:border-color .2s,background .2s}
 .nav:hover:not(:disabled){border-color:var(--sage);background:var(--linen)}
 .nav:disabled{opacity:.35;cursor:default}
-.datepick{position:relative;flex:1;background:var(--paper);border:1px solid var(--rule);border-radius:999px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 12px}
+.datepick{position:relative;flex:1;background:var(--paper);border:1px solid var(--rule);border-radius:999px;min-height:48px;display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:center;padding:4px 12px;cursor:pointer}
+.datepick .dpi{flex:none;color:var(--bark-soft)}
+body:not(.editing) .datepick input{pointer-events:none}
+.datepick:focus-visible{outline:3px solid var(--bark);outline-offset:2px}
 .datepick b{font:400 18px/1.15 var(--display)}
 .datepick small{font-size:12px;color:var(--bark-soft)}
 .datepick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}
@@ -324,6 +327,11 @@ dialog input:disabled,dialog select:disabled{background:var(--linen);border-colo
 dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 dialog.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:var(--r1);background:var(--rule);margin:0 auto 16px}
 dialog.sheet h2{font-size:24px;margin:0 0 12px}
+.histhint{margin:-6px 0 12px;font-size:13px;color:var(--bark-soft)}
+#histSheet .cal,#histSheet .summary{background:transparent}
+.day{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.dayact{display:grid;gap:8px}
+.dayact .btn{width:100%}
 #setSheet[open]{display:flex;flex-direction:column;max-height:75vh;max-height:75dvh;overflow:hidden;padding-bottom:0}
 #setSheet h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .setbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
@@ -558,24 +566,26 @@ dialog:focus{outline:none}
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Gainz</h1><div class="hright"><span class="sync" id="sync" hidden></span><button class="nav" id="splitBtn" aria-haspopup="dialog" aria-label="Split and muscle coverage"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 10v10"/></svg></button><button class="avatar" id="avatarBtn" aria-haspopup="dialog"></button></div></header>
+  <header><h1>Gainz</h1><div class="hright"><span class="sync" id="sync" hidden></span><button class="nav" id="splitBtn" aria-haspopup="dialog" aria-label="Split and muscle coverage"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button><button class="avatar" id="avatarBtn" aria-haspopup="dialog"></button></div></header>
   <div class="ronote" id="roNote" hidden></div>
-  <div class="tabs" role="tablist"><button class="tab" role="tab" data-view="workout" aria-selected="true">Workout</button><button class="tab" role="tab" data-view="history" aria-selected="false">History</button></div>
+  
   <section id="workoutView">
-    <div class="datebar"><button class="nav" id="prevDay" aria-label="Previous day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="datepick"><b id="dateLabel"></b><input type="date" id="wDate" aria-label="Workout date"></div><button class="nav" id="nextDay" aria-label="Next day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="datebar"><button class="nav" id="prevDay" aria-label="Previous day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="datepick" role="button" tabindex="0" aria-label="Open history"><svg class="dpi" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b id="dateLabel"></b><input type="date" id="wDate" aria-label="Workout date"></div><button class="nav" id="nextDay" aria-label="Next day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <div id="plan"></div>
     <nav class="chips" id="chips" aria-label="Workout days"></nav>
     <main class="list" id="list"></main>
     <button class="add" id="addBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add exercise</button>
     <section class="cov" id="cov" hidden></section>
   </section>
-  <section id="historyView" hidden></section>
+  
 </div>
 <div class="editbar" id="editBar" hidden><button class="btn ghost" data-act="cancelEdit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Discard</button><button class="btn" data-act="saveEdit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
+<dialog id="histSheet" class="sheet" tabindex="-1" aria-labelledby="histTitle"><h2 id="histTitle">History</h2><p class="histhint">Tap a day to open it. Press and hold to move or delete it.</p><div id="historyView"></div></dialog>
+<dialog id="dayAct" aria-labelledby="dayActTitle"><h2 id="dayActTitle"></h2><div class="dayact"></div></dialog>
 <dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><div class="libtop"><h2 id="libTitle">Add exercise</h2><button type="button" class="libclose" data-libclose aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
 <dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><p class="hint2" id="spFor"></p><label>Days <span style="font-weight:400">(tap a day to choose its muscles)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset to default</button><button type="submit" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
@@ -599,7 +609,7 @@ dialog:focus{outline:none}
   const LS = "overload-maxes-v3";
   const DEFAULT_ROT = ["Chest & Shoulders","Legs","Back","Arms"];
   let state = {exercises:[], logs:[]};
-  let filter = null, openId = null, editingId = null, saveTimer = null, view = "workout", userPicked = false;
+  let filter = null, openId = null, editingId = null, saveTimer = null, userPicked = false;
   const $ = s => document.querySelector(s);
   const uid = () => Math.random().toString(36).slice(2,10);
   const fmt = n => (Math.round(n*10)/10).toString();
@@ -1311,14 +1321,6 @@ dialog:focus{outline:none}
       if(ds===t) cls += " today";
       cells += `<button class="${cls}"${sty} data-date="${ds}" aria-pressed="${ds===selDate}" ${ds>t?"disabled":""} aria-label="${longDate(ds)}${sess ? ", " + (sess.cardioOnly && isRest(ds) ? "Rest" : esc(sess.group)) : ""}"><span>${d}</span>${tag}</button>`;
     }
-    const sel = byDate[selDate];
-    let detail;
-    const canLog = selDate <= t;
-    const btn = label => canLog ? `<button class="btn ghost" data-act="logday">${ic("plus")}${label}</button>` : "";
-    if(sel) detail = `<div class="sess"><h3>${sel.cardioOnly ? (isRest(sel.date) ? "Rest day" : "Cardio") : esc(dayLabel(sel.group))}</h3><div class="when">${longDate(sel.date)}</div><ul>${sel.items.map(({l,ex})=>`<li><span>${esc(ex.name)}</span><b>${fmtW(l.value, ex, sel.group)}</b></li>`).join("")}</ul><div class="btns"><button class="btn" data-act="editday">${ic("edit")}Edit</button><button class="btn ghost danger" data-act="deleteday">${ic("trash")}Delete</button></div></div>`;
-    else if(isRest(selDate)) detail = `<div class="sess"><h3>Rest</h3><div class="when">${longDate(selDate)}, marked as rest</div><div class="btns"><button class="btn" data-act="editday">${ic("edit")}Edit</button><button class="btn ghost danger" data-act="deleteday">${ic("trash")}Delete</button></div></div>`;
-    else if(selDate===t) detail = `<div class="sess"><h3>Today</h3><div class="when">Nothing logged yet.</div>${btn("Log today's workout")}</div>`;
-    else detail = `<div class="sess"><h3>Rest</h3><div class="when">${longDate(selDate)}</div>${btn("Log a workout for this day")}</div>`;
     const allGroups = rot(); // only the days of the split being followed
     const mPrefix = `${y}-${String(m+1).padStart(2,"0")}`;
     const count = pred => { const c = {}; ss.filter(pred).forEach(x=>c[x.group]=(c[x.group]||0)+1); return c; };
@@ -1337,7 +1339,7 @@ dialog:focus{outline:none}
     $("#historyView").innerHTML = `<div class="cal">
       <div class="cal-head"><button class="nav" data-cal="-1" aria-label="Previous month" ${atFirst?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h3>${calMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="nav" data-cal="1" aria-label="Next month" ${atCurrent?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
       <div class="grid7">${cells}</div>
-    </div><div class="daydetail">${detail}</div>${summary}`;
+    </div>${summary}`;
   }
 
   const SMOOTH = ["#plan", "#restAct", "#list", "#cov"];
@@ -1370,10 +1372,9 @@ dialog:focus{outline:none}
     const note = $("#roNote");
     note.hidden = !ro();
     if(ro()) note.textContent = `👀 Viewing ${me.name}'s profile. Only ${me.name} can change it.`;
-    $("#editBar").hidden = !em || view!=="workout";
-    document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.view===view));
-    $("#workoutView").hidden = view!=="workout"; $("#historyView").hidden = view!=="history";
-    view==="workout" ? renderWorkout() : renderHistory();
+    $("#editBar").hidden = !em;
+    renderWorkout();
+    if($("#histSheet").open) renderHistory();
   }
 
   const IC = {"check": "M5 12.5l4.5 4.5L19 7.5", "x": "M6 6l12 12M18 6L6 18", "reset": "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", "undo": "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", "moon": "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z", "lift": "M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "trash": "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3", "trophy": "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3", "plus": "M12 5v14M5 12h14"};
@@ -1395,7 +1396,7 @@ dialog:focus{outline:none}
     const todays = state.logs.find(l=>l.exId===ex.id && mine(l) && !l.base && l.date===ad());
     if(todays){ todays.value = value; todays.t = Date.now(); }
     else state.logs.push({id:uid(), exId:ex.id, p:prof().id, date:ad(), t:Date.now(), value, ...(filter && filter!==REST ? {day:filter} : {})});
-    prof().rests = rests().filter(d=>d!==ad());
+    if(!isCardio(ex)) prof().rests = rests().filter(d=>d!==ad()); // cardio on a rest day keeps it a rest day
     userPicked = true;
     persist(); render();
     toast(prevBest!=null && value>prevBest ? `New max on ${ex.name}` : `${ex.name} done`);
@@ -1453,11 +1454,11 @@ dialog:focus{outline:none}
       pid = pf.dataset.pf; try{ localStorage.setItem(PKEY, pid); }catch(_){}
       activeDate = null; userPicked = false; filter = null; openId = null; selDate = null; covDay = null; covSel.set = null; covSel.wk = null; render();
       if(inSet) renderSplitBox(); else toast(`Switched to ${prof().name}`); return; }
-    const tab = e.target.closest(".tab"); if(tab){
-      if(em && tab.dataset.view!=="workout"){ ask("You have unsaved changes to this day.", "Discard changes", "Discard changes?", "Keep editing").then(ok=>{ if(ok) cancelEdit(); }); return; }
-      view = tab.dataset.view; render(); return; }
+    const dp = e.target.closest(".datepick"); if(dp && !em){ openHistory(); return; }
     const nav = e.target.closest("[data-cal]"); if(nav && !nav.disabled){ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +nav.dataset.cal, 1); render(); return; }
-    const day = e.target.closest(".day[data-date]"); if(day && !day.disabled){ selDate = day.dataset.date; render(); return; }
+    const day = e.target.closest(".day[data-date]"); if(day && !day.disabled){
+      if(held){ held = false; return; }
+      $("#histSheet").close(); setDate(day.dataset.date); window.scrollTo(0,0); return; }
     const mus = e.target.closest("#cov [data-mus]"); if(mus){ covSel.wk = covSel.wk===mus.dataset.mus ? null : mus.dataset.mus; tapped(); renderCoverage(); return; }
     const chip = e.target.closest(".chip[data-g]"); if(chip){ filter = chip.dataset.g; userPicked = true; openId=null; render(); return; }
     const a = e.target.closest("[data-act]"); if(!a) return;
@@ -1485,8 +1486,9 @@ dialog:focus{outline:none}
         break;
       }
       case "unrest": prof().rests = rests().filter(d=>d!==ad()); userPicked = false; persist(); render(); break;
-      case "editday": startEdit(selDate); break;
+      case "editday": $("#dayAct").close(); $("#histSheet").close(); startEdit(selDate); break;
       case "deleteday": {
+        $("#dayAct").close();
         const n = state.logs.filter(l=>mine(l) && !l.base && l.date===selDate).length;
         const target = selDate;
         ask(n ? `This removes everything logged on ${longDate(target)}.` : `This removes the rest day on ${longDate(target)}.`, n ? "Delete workout" : "Delete rest day", "Delete this day?", "Keep it").then(ok=>{
@@ -1499,7 +1501,7 @@ dialog:focus{outline:none}
       }
       case "saveEdit": saveEdit(); break;
       case "cancelEdit": cancelEdit(); break;
-      case "logday": setDate(selDate); view = "workout"; render(); window.scrollTo(0,0); break;
+      case "logday": setDate(selDate); render(); window.scrollTo(0,0); break;
       case "addto": addToDay(ex.id, dayIds(filter).length); break;
       case "unextra": { const x = {...(prof().extras||{})}; x[ad()] = (x[ad()]||[]).filter(i=>i!==ex.id); if(!x[ad()].length) delete x[ad()]; prof().extras = x; openId = null; persist(); render(); break; }
       case "remove": {
@@ -1518,11 +1520,11 @@ dialog:focus{outline:none}
     em = {orig:d, moveTo:d, snap: JSON.parse(JSON.stringify(state)), keep: state.logs.filter(l=>mine(l) && !l.base && l.date===d).map(l=>l.exId)};
     const sess = sessions().find(x=>x.date===d);
     filter = sess && !sess.cardioOnly ? sess.group : (isRest(d) || sess ? REST : filter); userPicked = true;
-    openId = null; view = "workout"; render(); window.scrollTo(0,0);
+    openId = null; render(); window.scrollTo(0,0);
   }
   function backToHistory(d){
     selDate = d; const nd = new Date(d+"T00:00"); calMonth = new Date(nd.getFullYear(), nd.getMonth(), 1);
-    activeDate = null; userPicked = false; view = "history"; render(); window.scrollTo(0,0);
+    activeDate = null; userPicked = false; render(); window.scrollTo(0,0); openHistory(d);
   }
   function cancelEdit(){
     const d = em.orig, ex = state.exercises, groups = state.groups;
@@ -1697,6 +1699,34 @@ dialog:focus{outline:none}
   $("#prevDay").onclick = () => shift(-1);
   $("#nextDay").onclick = () => shift(1);
   $("#wDate").addEventListener("click", e=>{ try{ e.target.showPicker && e.target.showPicker(); }catch(_){} });
+  // History: the date opens it; tap a day to go there, press and hold a day to move or delete it
+  let held = false;
+  function openHistory(d){
+    selDate = d || ad(); const nd = new Date(selDate+"T00:00"); calMonth = new Date(nd.getFullYear(), nd.getMonth(), 1);
+    renderHistory(); if(!$("#histSheet").open) $("#histSheet").showModal();
+  }
+  $(".datepick").addEventListener("keydown", e=>{ if(!em && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); openHistory(); } });
+  function dayActions(ds){
+    const sess = sessions().find(x=>x.date===ds);
+    if(!sess && !isRest(ds)){ toast("Nothing logged on this day"); return; }
+    if(ro()) return;
+    selDate = ds;
+    $("#dayActTitle").textContent = longDate(ds);
+    $("#dayAct .dayact").innerHTML = (sess ? `<button class="btn" data-act="editday">${ic("edit")}Move or edit</button>` : "")
+      + `<button class="btn ghost danger" data-act="deleteday">${ic("trash")}Delete day</button>`;
+    $("#dayAct").showModal();
+  }
+  { let timer = null, x0 = 0, y0 = 0;
+    const stop = () => { clearTimeout(timer); timer = null; };
+    $("#historyView").addEventListener("pointerdown", e=>{
+      const day = e.target.closest(".day[data-date]"); if(!day || day.disabled) return;
+      held = false; x0 = e.clientX; y0 = e.clientY; stop();
+      timer = setTimeout(()=>{ timer = null; held = true; try{ navigator.vibrate && navigator.vibrate(10); }catch(_){} dayActions(day.dataset.date); }, 500);
+    });
+    $("#historyView").addEventListener("pointermove", e=>{ if(timer && Math.hypot(e.clientX-x0, e.clientY-y0) > 10) stop(); });
+    ["pointerup","pointercancel","pointerleave"].forEach(t=>$("#historyView").addEventListener(t, stop));
+    $("#historyView").addEventListener("contextmenu", e=>{ if(e.target.closest(".day")) e.preventDefault(); });
+  }
 
   // the exercises shown on a day, in display order
   // a day's own list (stored, or seeded)
