@@ -1294,17 +1294,17 @@ dialog:focus{outline:none}
       const ds = iso(new Date(y,m,d)), sess = byDate[ds];
       let cls="day", tag="", sty="";
       if(ds > t) cls += " future";
-      else if(sess && sess.cardioOnly){ cls += " rest"; tag = `<span class="tag">Cardio</span>`; }
+      else if(sess && sess.cardioOnly){ cls += " rest"; tag = `<span class="tag">${isRest(ds) ? "Rest" : "Cardio"}</span>`; }
       else if(sess){ cls += " done"; sty = ` style="--c:${colorOf(sess.group)}"`; tag = `<span class="tag">${esc(shortOf(sess.group))}</span>`; }
       else if(isRest(ds) || (firstDate && ds >= firstDate && ds < t)){ cls += " rest"; tag = `<span class="tag">Rest</span>`; }
       if(ds===t) cls += " today";
-      cells += `<button class="${cls}"${sty} data-date="${ds}" aria-pressed="${ds===selDate}" ${ds>t?"disabled":""} aria-label="${longDate(ds)}${sess?", "+esc(sess.group):""}"><span>${d}</span>${tag}</button>`;
+      cells += `<button class="${cls}"${sty} data-date="${ds}" aria-pressed="${ds===selDate}" ${ds>t?"disabled":""} aria-label="${longDate(ds)}${sess ? ", " + (sess.cardioOnly && isRest(ds) ? "Rest" : esc(sess.group)) : ""}"><span>${d}</span>${tag}</button>`;
     }
     const sel = byDate[selDate];
     let detail;
     const canLog = selDate <= t;
     const btn = label => canLog ? `<button class="btn ghost" data-act="logday">${ic("plus")}${label}</button>` : "";
-    if(sel) detail = `<div class="sess"><h3>${sel.cardioOnly ? "Rest day · Cardio" : esc(dayLabel(sel.group))}</h3><div class="when">${longDate(sel.date)}</div><ul>${sel.items.map(({l,ex})=>`<li><span>${esc(ex.name)}</span><b>${fmtW(l.value, ex, sel.group)}</b></li>`).join("")}</ul><div class="btns"><button class="btn" data-act="editday">${ic("edit")}Edit</button><button class="btn ghost danger" data-act="deleteday">${ic("trash")}Delete</button></div></div>`;
+    if(sel) detail = `<div class="sess"><h3>${sel.cardioOnly ? (isRest(sel.date) ? "Rest day" : "Cardio") : esc(dayLabel(sel.group))}</h3><div class="when">${longDate(sel.date)}</div><ul>${sel.items.map(({l,ex})=>`<li><span>${esc(ex.name)}</span><b>${fmtW(l.value, ex, sel.group)}</b></li>`).join("")}</ul><div class="btns"><button class="btn" data-act="editday">${ic("edit")}Edit</button><button class="btn ghost danger" data-act="deleteday">${ic("trash")}Delete</button></div></div>`;
     else if(isRest(selDate)) detail = `<div class="sess"><h3>Rest</h3><div class="when">${longDate(selDate)}, marked as rest</div><div class="btns"><button class="btn" data-act="editday">${ic("edit")}Edit</button><button class="btn ghost danger" data-act="deleteday">${ic("trash")}Delete</button></div></div>`;
     else if(selDate===t) detail = `<div class="sess"><h3>Today</h3><div class="when">Nothing logged yet.</div>${btn("Log today's workout")}</div>`;
     else detail = `<div class="sess"><h3>Rest</h3><div class="when">${longDate(selDate)}</div>${btn("Log a workout for this day")}</div>`;
