@@ -1062,7 +1062,18 @@ dialog:focus{outline:none}
     const stateOf = (t, g) => !t ? "nh" : !t.last ? (t.assist ? "as" : "nh") : t.last >= y1 ? "rc" : (BIG.has(g) && t.last === y2) ? "ar" : "wk";
     return {head, grp, stateOf};
   }
-  const REC_LABEL = {rc:"Recovering", ar:"Almost ready", wk:"Ready", as:"Only assisted", nh:"Not hit in 7 days"};
+  const REC_LABEL = {rc:"Recovering", ar:"Almost ready", wk:"Ready", as:"Ready", nh:"Ready"};
+  // Ready: muscles the last 7 days missed, with an exercise to plan for each (your own first, then the library's best)
+  function readyLine(gaps){
+    if(!gaps.length) return `<li><i class="lwk"></i><div><b>Ready:</b> everything else. Your last 7 days were balanced.</div></li>`;
+    const mineIds = new Set(rot().flatMap(d=>dayIds(d)));
+    const pool = libraryList().filter(ex=>!isCardio(ex));
+    const pick = name => { const g = Object.keys(MUSCLES).find(k=>MUSCLES[k].n===name);
+      const c = pool.filter(ex=>mainGroupsOf(ex)[0]===g).sort((a,b)=>(mineIds.has(b.id)-mineIds.has(a.id)) || (!!b.s - !!a.s) || a.name.localeCompare(b.name));
+      return c[0] ? c[0].name : null; };
+    const ideas = [...new Set(gaps.map(pick).filter(Boolean))].slice(0,3);
+    return `<li><i class="lwk"></i><div><b>Ready:</b> ${esc(gaps.join(", "))}.${ideas.length ? ` Try ${ideas.length>1 ? ideas.slice(0,-1).map(esc).join(", ")+" or "+esc(ideas[ideas.length-1]) : esc(ideas[0])} next.` : ""}</div></li>`;
+  }
   function renderRest(box){
     const rv = recovery(), groups = Object.keys(MUSCLES);
     const st = g => rv.stateOf(rv.grp[g], g);
@@ -1071,18 +1082,18 @@ dialog:focus{outline:none}
     const line = (k, label) => { const n = names(k); return n.length ? `<li><i class="l${k}"></i><div><b>${label}</b> ${esc(n.join(", "))}</div></li>` : ""; };
     const gaps = names("nh").concat(names("as"));
     const marked = isRest(ad());
-    let html = `<div class="cov-title"><h3>Recovery and balance</h3><small>Last 2 days for recovery, last 7 days for balance. Tap a muscle for details.</small></div>${figs("wk", (g,h)=>levelOf(g,h))}`;
+    let html = `<div class="cov-title"><h3>Recovery and balance</h3><small>What needs rest and what\'s ready to train. Tap a muscle for details.</small></div>${figs("wk", (g,h)=>levelOf(g,h))}`;
     html += `<div class="cov-key">${sw("lrc","Recovering")}${sw("lar","Almost ready")}${sw("lwk","Ready")}</div>`;
     const g = covSel.wk;
     if(g && MUSCLES[g]){
       html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><p class="cov-role">${ROLE[g]||""}</p><ul>${Object.entries(MUSCLES[g].h).map(([h,label])=>{
         const t = rv.head[g+"."+h], k = rv.stateOf(t, g);
         const items = t ? [...t.items.values()].sort((a,b)=>b.date.localeCompare(a.date)) : [];
-        const txt = items.length ? `${REC_LABEL[k]}. ` + items.map(({ex,date,w})=>`<b>${esc(ex.name)}</b> ${esc(niceDate(date))}${w<1?" (assist)":""}`).join(", ") : "Not hit in the last 7 days";
+        const txt = items.length ? `${REC_LABEL[k]}. ` + items.map(({ex,date,w})=>`<b>${esc(ex.name)}</b> ${esc(niceDate(date))}${w<1?" (assist)":""}`).join(", ") : "Ready. Not trained in the last week.";
         return `<li><div><i class="l${k}"></i>${esc(label)}</div><p>${txt}</p></li>`;
       }).join("")}</ul></div>`;
     }
-    html += `<ul class="rec-sum">${line("rc","Recovering:")}${line("ar","Almost ready:")}${line("as","Only assisted:")}${line("nh","Not hit in 7 days:")}${gaps.length ? "" : `<li><i class="lwk"></i><div><b>Balanced:</b> every muscle group was hit in the last 7 days.</div></li>`}</ul>`;
+    html += `<ul class="rec-sum">${line("rc","Recovering:")}${line("ar","Almost ready:")}${readyLine(gaps)}</ul>`;
     if(!ro()) html += `<div class="rec-act">${marked
       ? `<button class="btn ghost" data-act="unrest">${ic("undo")}Undo rest day</button>`
       : `<button class="btn ghost" data-act="rest">${ic("moon")}Mark as rest day</button>`}</div>`;
