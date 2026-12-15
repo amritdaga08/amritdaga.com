@@ -350,7 +350,8 @@ dialog.sheet h2{font-size:24px;margin:0 0 12px}
 .cov-set+.cov-sum{margin:0}
 dialog:focus,dialog:focus-visible{outline:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#splitBox .utabs{flex:none;display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--rule);margin:0;padding:0}
+#splitBox .utabs{flex:none;display:flex;flex-wrap:nowrap;gap:0;overflow:hidden;touch-action:pan-y;border-bottom:1px solid var(--rule);margin:0;padding:0}
+#splitBox .utab{flex:1 1 0;min-width:0;padding:0 2px;font-size:14px;overflow:hidden;text-overflow:ellipsis}
 #splitBox .daychips::-webkit-scrollbar{display:none}
 .utab{flex:1 0 auto;position:relative;min-height:44px;padding:0 var(--s2);text-align:center;border:0;background:transparent;color:var(--bark-soft);font:500 15px var(--body);white-space:nowrap;cursor:pointer}
 .utab[aria-selected="true"]{color:var(--moss-ink);font-weight:600}
@@ -444,7 +445,9 @@ body.nodir [data-act=libdel]{display:none !important}
 .switch:focus-visible{outline:2px solid var(--moss-ink);outline-offset:2px}
 .custdays input.switch[type=checkbox]{width:44px;height:26px;min-height:0;padding:0;border:0;border-radius:13px;background:var(--rule)}
 .custdays input.switch[type=checkbox]:checked{background:var(--moss)}
-.mchips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:56px}
+.mchips{order:3;flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:8px}
+#spDays .custname{order:1;flex:1}
+#spDays .switch{order:2;margin-left:auto}
 .mchips .chip{padding:6px 10px;min-height:32px;font-size:13px}
 .mchips .chip[aria-pressed=false]{background:var(--paper);border-color:var(--rule);color:var(--bark-soft);text-decoration:line-through;font-weight:500}
 .mchips .chip{-webkit-tap-highlight-color:transparent}
