@@ -93,7 +93,7 @@
   --rain:#2D63A6; --sun:#9A4A0A; --fire:#B42318; --sprout:#456B3F;
   --t1:#4A7243; --t2:#2D63A6; --t3:#9A4A0A; --t4:#B42318; --t5:#6B5A4A; --t6:#3B2F25; --t-ink:#FFFDF8;
   --pick:color-mix(in srgb,var(--sage) 20%,transparent);
-  --scrim:rgba(59,47,37,.45); --lift:rgba(59,47,37,.18);
+  --scrim:rgba(59,47,37,.45); --lift:rgba(59,47,37,.18); --raised:#FFFDF8; --edge:transparent;
   /* legacy names the script still uses */
   --bg:var(--linen); --surface:var(--paper); --ink:var(--bark); --muted:var(--bark-soft); --line:var(--rule);
   --plate:var(--open-bg); --plate-ink:var(--open-fg); --up:var(--sprout); --danger:var(--fire);
@@ -110,7 +110,7 @@
     --linen:#1D1914; --paper:#25201A; --bark:#EFE6D8; --bark-soft:#BCAB95; --rule:#3A3229;
     --moss:#9DC394; --moss-ink:#A9CF9F; --open-bg:#9DC394; --open-fg:#1D1914;
     --rain:#9CC3F0; --sun:#F5A65B; --fire:#F59A92; --sprout:#A9CF9F;
-    --scrim:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45);
+    --scrim:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45); --raised:#302921; --edge:rgba(239,230,216,.14);
     --t1:#9DC394; --t2:#9CC3F0; --t3:#F5A65B; --t4:#F59A92; --t5:#BCAB95; --t6:#EFE6D8; --t-ink:#1D1914;
     color-scheme:dark;
   }
@@ -119,7 +119,7 @@
   --linen:#1D1914; --paper:#25201A; --bark:#EFE6D8; --bark-soft:#BCAB95; --rule:#3A3229;
   --moss:#9DC394; --moss-ink:#A9CF9F; --open-bg:#9DC394; --open-fg:#1D1914;
   --rain:#9CC3F0; --sun:#F5A65B; --fire:#F59A92; --sprout:#A9CF9F;
-  --scrim:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45);
+  --scrim:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45); --raised:#302921; --edge:rgba(239,230,216,.14);
   --t1:#9DC394; --t2:#9CC3F0; --t3:#F5A65B; --t4:#F59A92; --t5:#BCAB95; --t6:#EFE6D8; --t-ink:#1D1914;
   color-scheme:dark;
 }
@@ -303,7 +303,7 @@ body.editing .tabs{opacity:.5}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* dialogs and sheets */
-dialog{border:0;border-radius:24px;background:var(--paper);color:var(--bark);width:min(92vw,420px);padding:24px}
+dialog{border:0;box-shadow:inset 0 1px 0 var(--edge),0 0 0 1px var(--edge);border-radius:24px;background:var(--raised);color:var(--bark);width:min(92vw,420px);padding:24px}
 dialog::backdrop{background:var(--scrim)}
 .sheet::backdrop{background:rgba(59,47,37,.28)}
 .sheet{box-shadow:0 -1px 0 color-mix(in srgb,var(--paper) 70%,transparent) inset,0 -12px 32px rgba(59,47,37,.12)}
@@ -1841,7 +1841,6 @@ dialog:focus{outline:none}
   $("#addBtn").onclick = () => { if(window.claude && window.claude.use && !db){ toast(syncMsg || "Still loading your data. Try again in a moment."); return; } try{ openLibrary("today", filter); } catch(err){ toast(`Couldn't open: ${(err && err.message) || err}`); console.error(err); } };
   // Library sheet: every exercise grouped by its main muscle. "today" adds to this date only; "split" adds to a day of the split.
   let libMode = null, libDay = null;
-  const libGroupOf = ex => isCardio(ex) ? "cardio" : (mainGroupsOf(ex)[0] || "other");
   function libraryList(){
     const used = new Set(state.profiles.flatMap(p=>Object.values(p.dayEx||{}).flat()));
     return state.exercises.filter(e=>!e.gone); // demo: the sample library is already a shortlist
@@ -1867,7 +1866,9 @@ dialog:focus{outline:none}
   }
   function libGroups(){
     const d = libDay, by = {};
-    libraryList().forEach(ex=>{ if(!allowedOn(ex, d)) return; (by[libGroupOf(ex)] ||= []).push(ex); });
+    libraryList().forEach(ex=>{ if(!allowedOn(ex, d)) return;
+      const gs = isCardio(ex) ? ["cardio"] : (mainGroupsOf(ex).length ? mainGroupsOf(ex) : ["other"]);
+      gs.forEach(g=>(by[g] ||= []).push(ex)); });
     Object.values(by).forEach(l=>l.sort((a,b)=>a.name.localeCompare(b.name)));
     return by;
   }
@@ -1880,7 +1881,7 @@ dialog:focus{outline:none}
     const q = libQ.trim().toLowerCase();
     let html;
     if(q){
-      const hits = Object.values(by).flat().filter(ex=>ex.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+      const hits = [...new Set(Object.values(by).flat())].filter(ex=>ex.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
       html = hits.length ? `<div class="librows">${hits.map(row).join("")}</div>` : `<p class="libnone">No exercises match.</p>`;
     } else if(libCat && by[libCat]){
       html = `<div class="libhead"><button class="libback" data-libback aria-label="Back to muscle groups"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b>${esc(libName(libCat))}</b></div><div class="librows">${by[libCat].map(row).join("")}</div>`;
@@ -1896,8 +1897,8 @@ dialog:focus{outline:none}
   $("#libSheet").addEventListener("click", e=>{
     const r = $("#libSheet").getBoundingClientRect();
     if(e.target.closest("[data-libclose]") || (e.target === $("#libSheet") && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))){ $("#libSheet").close(); return; }
-    const cat = e.target.closest("[data-cat]"); if(cat){ libCat = cat.dataset.cat; renderLibrary(); $("#libList").scrollTop = 0; const bk = $("#libList [data-libback]"); bk && bk.focus(); return; }
-    if(e.target.closest("[data-libback]")){ const was = libCat; libCat = null; renderLibrary(); const t = $(`#libList [data-cat="${was}"]`); t && t.focus(); return; }
+    const cat = e.target.closest("[data-cat]"); if(cat){ libCat = cat.dataset.cat; renderLibrary(); $("#libList").scrollTop = 0; const bk = $("#libList [data-libback]"); if(bk && e.detail===0) bk.focus(); return; }
+    if(e.target.closest("[data-libback]")){ const was = libCat; libCat = null; renderLibrary(); const t = $(`#libList [data-cat="${was}"]`); if(t && e.detail===0) t.focus(); return; }
     const b = e.target.closest("[data-lib]"); if(!b || b.disabled) return;
     const ex = exById(b.dataset.lib); if(!ex) return;
     if(libMode==="today"){
