@@ -134,7 +134,7 @@ h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1;lette
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bark);outline-offset:2px}
 
 /* chips: pill, Earth on Meadow; picked = Moss droplet */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 12px;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 12px calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:2px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));scroll-padding-inline:max(16px,env(safe-area-inset-left,0px))}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--rule);background:var(--paper);color:var(--bark);font:500 14px/1 var(--body);padding:12px 16px;min-height:40px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .chip[aria-pressed="true"]{background:var(--pick);border-color:color-mix(in srgb,var(--sage) 45%,transparent);color:var(--moss-ink);font-weight:600}
@@ -203,6 +203,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .sprow{display:flex;align-items:center;gap:var(--s1)}
 .sprow .pfrow{flex:1;min-width:0}
 .spedit{margin-top:var(--s4)}
+.pairtoggle{display:flex;align-items:center;gap:12px;margin-top:var(--s4);padding:12px 16px;border:1px solid var(--rule);border-radius:var(--r4);cursor:pointer}
+.pairtoggle > span{flex:1;min-width:0}
+.pairtoggle b{display:block;font:600 15px var(--body)}
+.pairtoggle small{display:block;font-size:13px;color:var(--bark-soft);margin-top:2px}
+.pairtoggle input.switch[type=checkbox]{width:44px;height:26px;min-height:0;padding:0;border:0;border-radius:13px;background:var(--rule)}
+.pairtoggle input.switch[type=checkbox]:checked{background:var(--moss)}
 .spedit .btn{width:100%}
 .edtag{margin-left:6px;font:500 12px var(--body);color:var(--bark-soft)}
 .spedit{flex:none;min-height:44px;padding:0 var(--s3);border:0;background:transparent;color:var(--moss-ink);font:500 14px var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -239,6 +245,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 /* date stepper */
 .status{background:var(--paper);color:var(--bark);border:1px solid var(--rule);border-radius:var(--r5);padding:12px 12px 20px;margin-bottom:var(--s4)}
 .status .plan{background:none;color:inherit;border:0;padding:4px 8px 0;margin:0}
+.status.is-today{background:var(--open-bg);color:var(--open-fg);border-color:transparent}
 .datebar{display:flex;align-items:center;gap:8px;margin-bottom:20px}
 .status .nav{width:40px;height:40px;background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 22%,transparent)}
 .status .datepick{min-height:40px;background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 22%,transparent)}
@@ -838,8 +845,7 @@ dialog:focus{outline:none}
     const sub = subHtml != null ? subHtml
       : isRestDay ? esc(isRest(ad()) ? "Marked as rest day." : (p && p.rest ? p.note : "Rest day."))
       : esc(n ? `${n} exercise${n===1?"":"s"}` : "No exercises yet");
-    const cls = tone || (isRestDay ? "rest" : "");
-    $("#status").className = "status " + cls;
+    $("#status").className = "status" + (ad()===today() && !em ? " is-today" : "");
     $("#plan").innerHTML = `<div class="plan">${label && label!=="Today" ? `<span>${esc(label)}</span>` : ""}<b>${isRestDay ? "Rest" : esc(dayLabel(filter))}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
   }
   function markRest(){
@@ -1290,7 +1296,7 @@ dialog:focus{outline:none}
         </div>
       </section>`;
     };
-    const partner = {}; (((prof().pairs)||{})[filter]||[]).forEach(([a,b])=>{ partner[a] = b; partner[b] = a; });
+    const partner = {}; if(prof().showPairs !== false) (((prof().pairs)||{})[filter]||[]).forEach(([a,b])=>{ partner[a] = b; partner[b] = a; });
     const listHtml = () => { let open = false; return exs.map((ex,i)=>{
       const next = exs[i+1];
       if(open){ open = false; return exHtml(ex,false).replace('<section class="ex', '<section class="ex paired pb"'.slice(0,-1)); }
@@ -1579,6 +1585,7 @@ dialog:focus{outline:none}
       </div>
       ${covDay ? dayEditor(covDay) : ""}
       ${renderSplitCoverage(kind)}
+      ${!covDay && Object.keys(prof().pairs||{}).length ? `<label class="pairtoggle"><span><b>Pair exercises</b><small>Mark the exercises you alternate sets between</small></span><input type="checkbox" class="switch" data-pairs ${prof().showPairs!==false ? "checked" : ""} ${ro() ? "disabled" : ""}></label>` : ""}
       ${!covDay && role.all ? `<div class="spedit"><button class="btn ghost" data-spedit-self>${ic("edit")}Edit split</button></div>` : ""}`;
     nudgeFigs($("#splitBox"));
   }
@@ -1708,6 +1715,7 @@ dialog:focus{outline:none}
   const shift = n => { const d = new Date((em ? em.moveTo : ad())+"T00:00"); d.setDate(d.getDate()+n); setDate(iso(d)); };
   $("#prevDay").onclick = () => shift(-1);
   $("#nextDay").onclick = () => shift(1);
+  $("#splitBox").addEventListener("change", e=>{ const t = e.target.closest("[data-pairs]"); if(!t || ro()) return; prof().showPairs = t.checked; persist(); render(); });
   $("#wDate").addEventListener("click", e=>{ try{ e.target.showPicker && e.target.showPicker(); }catch(_){} });
 
   // the exercises shown on a day, in display order
