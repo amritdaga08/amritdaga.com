@@ -179,6 +179,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .hist li:first-child{border-top:0}
 .hist b{color:var(--bark);font-weight:600;font-variant-numeric:tabular-nums}
 .links{display:flex;gap:16px}
+.btn{gap:8px}
+.btn>svg,.link>svg{flex:none}
+.link.ic{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .link{background:none;border:0;padding:0;min-height:32px;color:var(--moss-ink);font:500 14px var(--body);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;cursor:pointer}
 .link.danger{color:var(--fire)}
 .add{display:flex;align-items:center;justify-content:center;gap:var(--s2);margin-top:12px;width:100%;font:600 15px var(--body);background:transparent;color:var(--bark);border:1.5px dashed color-mix(in srgb,var(--bark-soft) 45%,var(--rule));border-radius:999px;min-height:48px;cursor:pointer}
@@ -553,13 +556,13 @@ dialog:focus{outline:none}
   </section>
   <section id="historyView" hidden></section>
 </div>
-<div class="editbar" id="editBar" hidden><button class="btn ghost" data-act="cancelEdit">Discard</button><button class="btn" data-act="saveEdit">Save</button></div>
+<div class="editbar" id="editBar" hidden><button class="btn ghost" data-act="cancelEdit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Discard</button><button class="btn" data-act="saveEdit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
 <dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><div class="libtop"><h2 id="libTitle">Add exercise</h2><button type="button" class="libclose" data-libclose aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
-<dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><p class="hint2" id="spFor"></p><label>Days <span style="font-weight:400">(tap a day to choose its muscles)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden>Reset to default</button><button type="submit" class="btn">Save</button></div></form></dialog>
+<dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><p class="hint2" id="spFor"></p><label>Days <span style="font-weight:400">(tap a day to choose its muscles)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset to default</button><button type="submit" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
 <dialog id="askDlg"><h2 id="askTitle">Are you sure?</h2><p id="askMsg"></p><div class="drow"><button type="button" class="btn ghost" id="askNo">Cancel</button><button type="button" class="btn" id="askYes">OK</button></div></dialog>
 <dialog id="dlg">
@@ -572,7 +575,7 @@ dialog:focus{outline:none}
     <label for="fMax" id="fMaxLabel">Your current max (PR)</label><input id="fMax" type="number" inputmode="decimal" step="0.5" min="0" placeholder="Optional">
     <div class="hint2" id="fMaxHint">Sets your starting point without logging a workout.</div>
 
-    <div class="drow"><button type="submit" class="btn">Save exercise</button></div>
+    <div class="drow"><button type="submit" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save exercise</button></div>
   </form>
 </dialog>
 
@@ -663,7 +666,7 @@ dialog:focus{outline:none}
   const dayList = d => { const m = prof().dayEx; return m && Array.isArray(m[d]) ? m[d] : null; };
   const seedList = d => { const a = state.profiles.find(x=>x.id==="amrit"), l = a && a.dayEx && a.dayEx[d]; return Array.isArray(l) ? l : DEFAULT_DAYS[d] ? DEFAULT_DAYS[d].slice() : state.exercises.filter(e=>tagsOf(e).includes(d)).map(e=>e.id); };
   const ensureList = d => { if(!dayList(d)) prof().dayEx = {...(prof().dayEx||{}), [d]: rawIds(d)}; return dayList(d); };
-  const dayNames = () => { const days = [...rot()]; if(!days.includes("Cardio")) days.push("Cardio"); return days; };
+  const dayNames = () => [...rot()];
   const exInDay = (e, d) => dayIds(d).includes(e.id);
   // the archive of a day: every library exercise that suits the day and isn't on it
   // which day a logged session counts as
@@ -756,7 +759,6 @@ dialog:focus{outline:none}
   const role = { all: true, known: false };
   const canWriteProfile = id => role.all || id === "anshul" || id === "wife";
   const ro = () => !canWriteProfile(prof().id);
-  const myExercises = () => state.exercises.filter(e=>visible(e) && !e.gone);
   const canEditEx = ex => role.all;
 
   // The library: a curated shortlist of proven exercises (flag s), each tagged to its main and assisting muscles.
@@ -769,7 +771,8 @@ dialog:focus{outline:none}
     for(const l of state.logs){ if(l.base || !mine(l)) continue; const ex = exById(l.exId); if(!ex) continue; (by[l.date] ||= []).push({l,ex}); }
     return Object.keys(by).sort().reverse().map(date=>{
       const items = by[date].sort((a,b)=>a.l.t-b.l.t);
-      return {date, group: dayForItems(items), items};
+      const lifts = items.filter(x=>!isCardio(x.ex));
+      return lifts.length ? {date, group: dayForItems(lifts), items} : {date, group: "Cardio", items, cardioOnly: true};
     });
   }
 
@@ -777,7 +780,7 @@ dialog:focus{outline:none}
   // a planned Rest step passes when nothing is logged that day, and a missed training day just waits.
   function cyclePos(){
     const C = splitOf(prof()), t = today(), since = prof().splitSince;
-    const byDate = {}; sessions().forEach(x=>{ byDate[x.date] = x.group; });
+    const byDate = {}; sessions().forEach(x=>{ if(!x.cardioOnly) byDate[x.date] = x.group; });
     const evs = [...Object.keys(byDate), ...rests()].filter(d=>d<t && (!since || d>=since)).sort();
     const start = since || evs[0];
     let pos = 0;
@@ -789,22 +792,21 @@ dialog:focus{outline:none}
     }
     return pos;
   }
-  const finisher = g => ((prof().cardioAfter)||[]).includes(g) ? " Finish with 10 min cardio." : "";
   function plan(){
-    const C = splitOf(prof()), all = sessions(), t = today();
+    const C = splitOf(prof()), all = sessions().filter(x=>!x.cardioOnly), t = today();
     const pos = cyclePos();
     const nextTrain = p => { for(let k=0;k<C.length;k++){ const g = C[(p+k)%C.length]; if(g!=="Rest") return g; } return C[0]; };
     const todays = all.find(x=>x.date===t);
     if(isRest(t)){ const nx = nextTrain(C[pos]==="Rest" ? pos+1 : pos); return {rest:true, group:nx, note:`${dayLabel(nx)} next`, marked:true}; }
     if(todays){
-      return {group:todays.group, note:finisher(todays.group).trim(), done:true};
+      return {group:todays.group, note:"", done:true};
     }
     if(C[pos]==="Rest"){ const nx = nextTrain(pos+1); return {rest:true, group:nx, note:`${dayLabel(nx)} next`}; }
     const g = C[pos];
     const n = restAfter();
     let streak = 0; for(let k=1;k<=n;k++){ const d = new Date(t+"T00:00"); d.setDate(d.getDate()-k); if(all.some(x=>x.date===iso(d))) streak++; else break; }
     if(streak >= n) return {rest:true, group:g, note:`You've trained ${n} days in a row. If you're training anyway, do ${dayLabel(g)}.`};
-    return {group:g, note:finisher(g).trim()};
+    return {group:g, note:""};
   }
 
   function renderPlan(p){
@@ -1141,17 +1143,17 @@ dialog:focus{outline:none}
       + `<button class="chip restchip" aria-pressed="${filter===REST}" data-g="${REST}">Rest</button>`;
     $("#addBtn").hidden = ro();
     renderCoverage();
+    let restHtml = "";
     if(filter===REST){
       const dayName = ad()===today() ? "today" : niceDate(ad());
-      $("#list").innerHTML = isRest(ad())
-        ? `<div class="restpanel"><b>Rest day</b><p>${ad()===today()?"Today is":longDate(ad())+" is"} marked as a rest day.</p><button class="btn ghost" data-act="unrest">Undo rest day</button></div>`
+      restHtml = isRest(ad())
+        ? `<div class="restpanel"><b>Rest day</b><p>${ad()===today()?"Today is":longDate(ad())+" is"} marked as a rest day. Did some cardio? Add it below.</p><button class="btn ghost" data-act="unrest">${ic("undo")}Undo rest day</button></div>`
         : restSuggested
-          ? `<div class="restpanel"><b>Rest day</b><p>${esc(p.note.split(". If")[0])}. Going anyway? Pick your workout above, or start ${esc(dayLabel(p.group))}.</p><div class="btns" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="rest">Mark as rest</button><button class="btn ghost" data-act="train" data-g="${esc(p.group)}">Do ${esc(dayLabel(p.group))}</button></div></div>`
-          : `<div class="restpanel"><b>Rest?</b><p>Mark ${dayName} as a rest day.</p><button class="btn" data-act="rest">Mark ${dayName} as rest</button></div>`;
-      return;
+          ? `<div class="restpanel"><b>Rest day</b><p>${esc(p.note.split(". If")[0])}. Going anyway? Pick your workout above, or start ${esc(dayLabel(p.group))}.</p><div class="btns" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="rest">${ic("moon")}Mark as rest</button><button class="btn ghost" data-act="train" data-g="${esc(p.group)}">${ic("lift")}Do ${esc(dayLabel(p.group))}</button></div></div>`
+          : `<div class="restpanel"><b>Rest?</b><p>Mark ${dayName} as a rest day.</p><button class="btn" data-act="rest">${ic("moon")}Mark ${dayName} as rest</button></div>`;
     }
-    const planned = dayIds(filter);
-    const extraIds = [...new Set([...(((prof().extras)||{})[ad()]||[]), ...state.logs.filter(l=>mine(l) && !l.base && l.date===ad() && l.day===filter).map(l=>l.exId)])].filter(id=>!planned.includes(id));
+    const planned = filter===REST ? [] : dayIds(filter);
+    const extraIds = [...new Set([...(((prof().extras)||{})[ad()]||[]), ...state.logs.filter(l=>mine(l) && !l.base && l.date===ad() && (filter===REST ? !l.day : l.day===filter)).map(l=>l.exId)])].filter(id=>!planned.includes(id) && (filter!==REST || isCardio(exById(id)||{})));
     const exs = planned.concat(extraIds).map(exById).filter(e=>e && visible(e));
     const exHtml = (ex, kind) => {
       const ls = logsFor(ex.id), first = ls[0];
@@ -1181,16 +1183,15 @@ dialog:focus{outline:none}
           ${open ? trend(ex, ls, filter) : ""}
           ${ls.length ? `<ul class="hist">${ls.slice(-8).reverse().map(l=>`<li><span>${l.base?"Starting max":niceDate(l.date)}</span><b>${fmtW(l.value, ex, filter)}</b></li>`).join("")}</ul>` : ""}
           <div class="links">
-            <button class="link" data-act="edit">${canEditEx(ex) ? "Edit" : "Set PR"}</button>
-            ${extraIds.includes(ex.id) && !doneToday(ex.id) ? `<button class="link" data-act="unextra">Remove</button>` : ""}
+            <button class="link ic" data-act="edit">${canEditEx(ex) ? ic("edit")+"Edit" : ic("trophy")+"Set PR"}</button>
+            ${extraIds.includes(ex.id) && !doneToday(ex.id) ? `<button class="link ic" data-act="unextra">${ic("trash")}Remove</button>` : ""}
           </div>
         </div>
       </section>`;
     };
     const mainHtml = exs.length ? exs.map(ex=>exHtml(ex,false)).join("") : `<div class="empty">Nothing on ${esc(filter)} yet. Tap Add exercise below to add one for today.</div>`;
-    const fin = ((prof().cardioAfter)||[]).includes(filter) ? myExercises().filter(e=>moveOf(e)==="Cardio" && !exs.includes(e)) : [];
-    const finHtml = fin.length ? `<div class="cathead">Cardio finisher · 10 min</div>` + fin.map(ex=>exHtml(ex,"fin")).join("") : "";
-    $("#list").innerHTML = mainHtml + finHtml;
+    if(filter===REST){ $("#list").innerHTML = restHtml + (exs.length ? `<div class="cathead">Cardio</div>` + exs.map(ex=>exHtml(ex,false)).join("") : ""); return; }
+    $("#list").innerHTML = mainHtml;
   }
 
   const COLORS = ["var(--t1)","var(--t2)","var(--t3)","var(--t4)","var(--t5)","var(--t6)"]; // Moss, Winter, Autumn, Summer, Soft Bark, Bark
@@ -1215,6 +1216,7 @@ dialog:focus{outline:none}
       const ds = iso(new Date(y,m,d)), sess = byDate[ds];
       let cls="day", tag="", sty="";
       if(ds > t) cls += " future";
+      else if(sess && sess.cardioOnly){ cls += " rest"; tag = `<span class="tag">Cardio</span>`; }
       else if(sess){ cls += " done"; sty = ` style="--c:${colorOf(sess.group)}"`; tag = `<span class="tag">${esc(shortOf(sess.group))}</span>`; }
       else if(isRest(ds) || (firstDate && ds >= firstDate && ds < t)){ cls += " rest"; tag = `<span class="tag">Rest</span>`; }
       if(ds===t) cls += " today";
@@ -1223,9 +1225,9 @@ dialog:focus{outline:none}
     const sel = byDate[selDate];
     let detail;
     const canLog = selDate <= t;
-    const btn = label => canLog ? `<button class="btn ghost" data-act="logday">${label}</button>` : "";
-    if(sel) detail = `<div class="sess"><h3>${esc(dayLabel(sel.group))}</h3><div class="when">${longDate(sel.date)}</div><ul>${sel.items.map(({l,ex})=>`<li><span>${esc(ex.name)}</span><b>${fmtW(l.value, ex, sel.group)}</b></li>`).join("")}</ul><div class="btns"><button class="btn" data-act="editday">Edit</button><button class="btn ghost danger" data-act="deleteday">Delete</button></div></div>`;
-    else if(isRest(selDate)) detail = `<div class="sess"><h3>Rest</h3><div class="when">${longDate(selDate)}, marked as rest</div><div class="btns"><button class="btn" data-act="editday">Edit</button><button class="btn ghost danger" data-act="deleteday">Delete</button></div></div>`;
+    const btn = label => canLog ? `<button class="btn ghost" data-act="logday">${ic("plus")}${label}</button>` : "";
+    if(sel) detail = `<div class="sess"><h3>${sel.cardioOnly ? "Rest day · Cardio" : esc(dayLabel(sel.group))}</h3><div class="when">${longDate(sel.date)}</div><ul>${sel.items.map(({l,ex})=>`<li><span>${esc(ex.name)}</span><b>${fmtW(l.value, ex, sel.group)}</b></li>`).join("")}</ul><div class="btns"><button class="btn" data-act="editday">${ic("edit")}Edit</button><button class="btn ghost danger" data-act="deleteday">${ic("trash")}Delete</button></div></div>`;
+    else if(isRest(selDate)) detail = `<div class="sess"><h3>Rest</h3><div class="when">${longDate(selDate)}, marked as rest</div><div class="btns"><button class="btn" data-act="editday">${ic("edit")}Edit</button><button class="btn ghost danger" data-act="deleteday">${ic("trash")}Delete</button></div></div>`;
     else if(selDate===t) detail = `<div class="sess"><h3>Today</h3><div class="when">Nothing logged yet.</div>${btn("Log today's workout")}</div>`;
     else detail = `<div class="sess"><h3>Rest</h3><div class="when">${longDate(selDate)}</div>${btn("Log a workout for this day")}</div>`;
     const allGroups = rot(); // only the days of the split being followed
@@ -1236,7 +1238,7 @@ dialog:focus{outline:none}
     if(firstDate){
       const from = firstDate > mPrefix+"-01" ? firstDate : mPrefix+"-01";
       for(let d=new Date(from+"T00:00"); iso(d) <= t && iso(d).startsWith(mPrefix); d.setDate(d.getDate()+1)){
-        const ds = iso(d); if(!byDate[ds] && (ds < t || isRest(ds))) mRest++;
+        const ds = iso(d); if((!byDate[ds] || byDate[ds].cardioOnly) && (ds < t || isRest(ds))) mRest++;
       }
     }
     const plural = n => n===1?"day":"days";
@@ -1265,6 +1267,8 @@ dialog:focus{outline:none}
     view==="workout" ? renderWorkout() : renderHistory();
   }
 
+  const IC = {"check": "M5 12.5l4.5 4.5L19 7.5", "x": "M6 6l12 12M18 6L6 18", "reset": "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", "undo": "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", "moon": "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z", "lift": "M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "trash": "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3", "trophy": "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3", "plus": "M12 5v14M5 12h14"};
+  const ic = k => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
   // every question names both outcomes, so neither button is a guess
   function ask(msg, yes, title, no){
     return new Promise(res=>{
@@ -1403,7 +1407,7 @@ dialog:focus{outline:none}
   function startEdit(d){
     em = {orig:d, moveTo:d, snap: JSON.parse(JSON.stringify(state)), keep: state.logs.filter(l=>mine(l) && !l.base && l.date===d).map(l=>l.exId)};
     const sess = sessions().find(x=>x.date===d);
-    filter = sess ? sess.group : (isRest(d) ? REST : filter); userPicked = true;
+    filter = sess && !sess.cardioOnly ? sess.group : (isRest(d) || sess ? REST : filter); userPicked = true;
     openId = null; view = "workout"; render(); window.scrollTo(0,0);
   }
   function backToHistory(d){
@@ -1441,7 +1445,7 @@ dialog:focus{outline:none}
   function renderSplitBox(){
     const me = prof(), cur = splitOf(me), can = canWriteProfile(me.id), kind = splitKind();
     $("#setTitle").textContent = `${me.name}'s settings`;
-    const days = [...new Set(cur.filter(d=>d!=="Rest")), "Cardio"].filter((d,i,a)=>a.indexOf(d)===i);
+    const days = [...new Set(cur.filter(d=>d!=="Rest"))];
     if(covDay && !days.includes(covDay)) covDay = null;
     const chip = (d, label) => `<button class="utab" role="tab" data-cday="${esc(d)}" aria-selected="${(covDay||"")===d}">${label}</button>`;
     const chev = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
@@ -1453,7 +1457,7 @@ dialog:focus{outline:none}
       </div>
       ${covDay ? dayEditor(covDay) : ""}
       ${renderSplitCoverage(kind)}
-      ${!covDay && role.all ? `<div class="spedit"><button class="btn ghost" data-spedit-self>Edit split</button></div>` : ""}`;
+      ${!covDay && role.all ? `<div class="spedit"><button class="btn ghost" data-spedit-self>${ic("edit")}Edit split</button></div>` : ""}`;
     nudgeFigs($("#splitBox"));
   }
   // the selected day's exercises; only the owner changes them
@@ -1531,7 +1535,7 @@ dialog:focus{outline:none}
     if(!spDraft.days.some(d=>d.on)) return err("Keep at least one day.");
     const nm = spDraft.days.map(d=>d.name);
     if(nm.some(n=>!n)) return err("Every day needs a name.");
-    if(nm.some(n=>/^(cardio|rest)$/i.test(n))) return err("Cardio and Rest are always there. Pick another day name.");
+    if(nm.some(n=>/^rest$/i.test(n))) return err("Rest is always there. Pick another day name.");
     if(new Set(nm.map(n=>n.toLowerCase())).size !== nm.length) return err("Each day needs a different name.");
     if(spDraft.days.some(d=>d.on && (TYPE_GROUPS[d.type]||[]).length && (TYPE_GROUPS[d.type]||[]).every(g=>(d.exclude||[]).includes(g)))) return err("Each day needs at least one muscle group.");
     const me = prof(), kind = spDraft.kind, old = defOf(kind).days;
@@ -1783,7 +1787,7 @@ dialog:focus{outline:none}
       html = `<div class="libhead"><button class="libback" data-libback aria-label="Back to muscle groups"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b>${esc(libName(libCat))}</b></div><div class="librows">${by[libCat].map(row).join("")}</div>`;
     } else {
       const all = Object.keys(MUSCLES).concat(["cardio"]).filter(k=>by[k]);
-      const mine = want.filter(k=>by[k]), rest = all.filter(k=>!want.includes(k));
+      const mine = ["cardio", ...want.filter(k=>k!=="cardio")].filter(k=>by[k]), rest = all.filter(k=>!mine.includes(k));
       const tile = k => `<button class="libtile" data-cat="${k}"><span class="tileart">${tileArt(k)}</span><span>${esc(libName(k))}<small>${by[k].length} exercise${by[k].length===1?"":"s"}</small></span></button>`;
       html = mine.length ? `<div class="libtiles">${mine.map(tile).join("")}</div>${rest.length ? `<h3 class="libsub">Other muscle groups</h3><div class="libtiles">${rest.map(tile).join("")}</div>` : ""}` : `<div class="libtiles">${rest.map(tile).join("")}</div>`;
     }
@@ -1798,8 +1802,9 @@ dialog:focus{outline:none}
     const b = e.target.closest("[data-lib]"); if(!b || b.disabled) return;
     const ex = exById(b.dataset.lib); if(!ex) return;
     if(libMode==="today"){
-      // adding on a rest day means you trained after all: clear the rest mark and log it under the planned day
-      if(libDay===REST){ prof().rests = rests().filter(d=>d!==ad()); const sess = sessions().find(x=>x.date===ad()); const p = plan(); filter = sess ? sess.group : (p && p.group && p.group!==REST ? p.group : rot()[0]); userPicked = true; }
+      // cardio on a rest day keeps the rest; anything else means you trained after all: clear the rest mark and log it under the planned day
+      if(libDay===REST && isCardio(ex)) userPicked = true;
+      else if(libDay===REST){ prof().rests = rests().filter(d=>d!==ad()); const sess = sessions().find(x=>x.date===ad() && !x.cardioOnly); const p = plan(); filter = sess ? sess.group : (p && p.group && p.group!==REST ? p.group : rot()[0]); userPicked = true; }
       const x = {...(prof().extras||{})}; x[ad()] = [...new Set([...(x[ad()]||[]), ex.id])]; prof().extras = x;
       $("#libSheet").close(); persist(); render(); toast(`${ex.name} added for ${ad()===today() ? "today" : niceDate(ad())}`);
     } else {
