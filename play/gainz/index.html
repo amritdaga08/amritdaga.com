@@ -527,6 +527,8 @@ dialog:focus{outline:none}
 .rec-sum li{display:flex;gap:8px;align-items:flex-start}
 .rec-sum i{flex:none;width:12px;height:12px;border-radius:var(--r1);margin-top:4px}
 .rec-sum b{font-weight:600}
+.cov-detail ul.rs li{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cov-detail ul.rs li p{margin:0;padding:0;white-space:nowrap}
 .rec-act .btn{width:100%}
 #restAct .rec-act{margin:12px 0}
 .list:empty{display:none}
@@ -1068,9 +1070,8 @@ dialog:focus{outline:none}
       const ex = exById(l.exId); if(!ex || isCardio(ex)) return;
       musclesOf(ex).forEach(({g,h,w})=>{
         [[head, g+"."+h], [grp, g]].forEach(([o,k])=>{
-          const t = o[k] ||= {last:null, assist:false, items:new Map()};
+          const t = o[k] ||= {last:null, assist:false};
           if(w>=1){ if(!t.last || l.date > t.last) t.last = l.date; } else t.assist = true;
-          const prev = t.items.get(ex.id); if(!prev || l.date > prev.date) t.items.set(ex.id, {ex, date:l.date, w});
         });
       });
     });
@@ -1102,11 +1103,9 @@ dialog:focus{outline:none}
     html += `<div class="cov-key">${sw("lrc","Recovering")}${sw("lar","Almost ready")}${sw("lwk","Ready")}</div>`;
     const g = covSel.wk;
     if(g && MUSCLES[g]){
-      html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><p class="cov-role">${ROLE[g]||""} Usually recovers in ${tierOf(g)[2]}.</p><ul>${Object.entries(MUSCLES[g].h).map(([h,label])=>{
-        const t = rv.head[g+"."+h], k = rv.stateOf(t, g);
-        const items = t ? [...t.items.values()].sort((a,b)=>b.date.localeCompare(a.date)) : [];
-        const txt = items.length ? `${REC_LABEL[k]}. ` + items.map(({ex,date,w})=>`<b>${esc(ex.name)}</b> ${esc(niceDate(date))}${w<1?" (assist)":""}`).join(", ") : "Ready. Not trained in the last week.";
-        return `<li><div><i class="l${k}"></i>${esc(label)}</div><p>${txt}</p></li>`;
+      html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><p class="cov-role">${ROLE[g]||""} Usually recovers in ${tierOf(g)[2]}.</p><ul class="rs">${Object.entries(MUSCLES[g].h).map(([h,label])=>{
+        const k = rv.stateOf(rv.head[g+"."+h], g);
+        return `<li><div><i class="l${k}"></i>${esc(label)}</div><p>${REC_LABEL[k]}</p></li>`;
       }).join("")}</ul></div>`;
     }
     html += `<ul class="rec-sum">${line("rc","Recovering:")}${line("ar","Almost ready:")}${readyLine(gaps)}</ul>`;
