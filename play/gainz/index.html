@@ -194,6 +194,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .empty.droptop{box-shadow:inset 0 0 0 2px var(--moss)}
 .sprow{display:flex;align-items:center;gap:var(--s1)}
 .sprow .pfrow{flex:1;min-width:0}
+.spedit{margin-top:var(--s4)}
+.spedit .btn{width:100%}
 .edtag{margin-left:6px;font:500 12px var(--body);color:var(--bark-soft)}
 .spedit{flex:none;min-height:44px;padding:0 var(--s3);border:0;background:transparent;color:var(--moss-ink);font:500 14px var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 #spDlg .drow{flex-wrap:wrap}
@@ -1443,13 +1445,13 @@ dialog:focus{outline:none}
     const chev = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
     $("#splitBox").innerHTML = `<div class="setbar">
         ${can ? `<button class="pill splitpick" data-act="spopen" aria-haspopup="dialog" aria-label="Split: ${esc(splitName(kind))}. Change split">${esc(splitName(kind))}${defOf(kind).edited ? `<small class="edtag">edited</small>` : ""}${chev}</button>` : `<span class="pill splitpick ro">${esc(splitName(kind))}${defOf(kind).edited ? `<small class="edtag">edited</small>` : ""}</span>`}
-        ${role.all ? `<button class="link" data-spedit-self>Edit split</button>` : ""}
       </div>
       <div class="splitrow">
         <div class="daychips utabs" role="tablist" aria-label="Show coverage for">${chip("", "All")}${days.map(d=>chip(d, esc(d))).join("")}</div>
       </div>
       ${covDay ? dayEditor(covDay) : ""}
-      ${renderSplitCoverage(kind)}`;
+      ${renderSplitCoverage(kind)}
+      ${!covDay && role.all ? `<div class="spedit"><button class="btn ghost" data-spedit-self>Edit split</button></div>` : ""}`;
     nudgeFigs($("#splitBox"));
   }
   // the selected day's exercises; only the owner changes them
