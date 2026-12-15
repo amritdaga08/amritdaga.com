@@ -1231,7 +1231,7 @@ dialog:focus{outline:none}
     if(filter!==REST && (!filter || !gsShown.includes(filter))) filter = gsShown[0] || null;
     $("#chips").innerHTML = gsShown.map(g=>`<button class="chip" aria-pressed="${g===filter}" data-g="${esc(g)}">${esc(dayLabel(g))}</button>`).join("")
       + `<button class="chip restchip" aria-pressed="${filter===REST}" data-g="${REST}">Rest</button>`;
-    $("#addBtn").hidden = filter===REST || ro();
+    $("#addBtn").hidden = ro();
     $("#addBtn").disabled = !!(window.claude && window.claude.use) && !db;
     renderCoverage();
     if(filter===REST){
@@ -1850,7 +1850,7 @@ dialog:focus{outline:none}
   function openLibrary(mode, day){
     if(mode==="today" ? ro() : !role.all) return;
     libMode = mode; libDay = day; libCat = null; libQ = "";
-    $("#libTitle").textContent = TYPE_TITLE[typeOfDay(day)] || day;
+    $("#libTitle").textContent = day===REST ? "Add exercise" : (TYPE_TITLE[typeOfDay(day)] || day);
     $("#libQ").value = "";
     renderLibrary();
     $("#libSheet").showModal(); $("#libList").scrollTop = 0;
@@ -1886,7 +1886,7 @@ dialog:focus{outline:none}
       const all = Object.keys(MUSCLES).concat(["cardio"]).filter(k=>by[k]);
       const mine = want.filter(k=>by[k]), rest = all.filter(k=>!want.includes(k));
       const tile = k => `<button class="libtile" data-cat="${k}"><span class="tileart">${tileArt(k)}</span><span>${esc(libName(k))}<small>${by[k].length} exercise${by[k].length===1?"":"s"}</small></span></button>`;
-      html = `<div class="libtiles">${mine.map(tile).join("")}</div>${rest.length ? `<h3 class="libsub">Other muscle groups</h3><div class="libtiles">${rest.map(tile).join("")}</div>` : ""}`;
+      html = mine.length ? `<div class="libtiles">${mine.map(tile).join("")}</div>${rest.length ? `<h3 class="libsub">Other muscle groups</h3><div class="libtiles">${rest.map(tile).join("")}</div>` : ""}` : `<div class="libtiles">${rest.map(tile).join("")}</div>`;
     }
     $("#libList").innerHTML = html;
   }
@@ -1899,6 +1899,8 @@ dialog:focus{outline:none}
     const b = e.target.closest("[data-lib]"); if(!b || b.disabled) return;
     const ex = exById(b.dataset.lib); if(!ex) return;
     if(libMode==="today"){
+      // adding on a rest day means you trained after all: clear the rest mark and log it under the planned day
+      if(libDay===REST){ prof().rests = rests().filter(d=>d!==ad()); const sess = sessions().find(x=>x.date===ad()); const p = plan(); filter = sess ? sess.group : (p && p.group && p.group!==REST ? p.group : rot()[0]); userPicked = true; }
       const x = {...(prof().extras||{})}; x[ad()] = [...new Set([...(x[ad()]||[]), ex.id])]; prof().extras = x;
       $("#libSheet").close(); persist(); render(); toast(`${ex.name} added for today`);
     } else {
