@@ -821,7 +821,9 @@ dialog:focus{outline:none}
     }
     return pos;
   }
-  const restLine = d => ["Rest, reset and recover.", "Rest, hydrate and refuel."][Number(d.slice(-2)) % 2];
+  // one of three lines per rest day, cycling by date so consecutive rest days differ
+  const REST_LINES = ["Recover, recharge, reset.", "Hydrate, refuel, slumber.", "Eat well, sleep deep, move easy."];
+  const restLine = d => REST_LINES[Math.floor(new Date(d+"T00:00").getTime() / 864e5) % REST_LINES.length];
   function plan(){
     const C = splitOf(prof()), all = sessions().filter(x=>!x.cardioOnly), t = today();
     const pos = cyclePos();
