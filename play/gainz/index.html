@@ -826,7 +826,9 @@ dialog:focus{outline:none}
     const pos = cyclePos();
     const nextTrain = p => { for(let k=0;k<C.length;k++){ const g = C[(p+k)%C.length]; if(g!=="Rest") return g; } return C[0]; };
     const todays = all.find(x=>x.date===t);
-    if(isRest(t)){ const nx = nextTrain(C[pos]==="Rest" ? pos+1 : pos); return {rest:true, group:nx, note:"Marked as rest day.", marked:true}; }
+    let run = 0; for(let k=1;k<=14;k++){ const d = new Date(t+"T00:00"); d.setDate(d.getDate()-k); if(all.some(x=>x.date===iso(d))) run++; else break; }
+    const restNote = (run >= 2 ? `${run} training days in a row. ` : "") + "Recovery is where the gains happen.";
+    if(isRest(t)){ const nx = nextTrain(C[pos]==="Rest" ? pos+1 : pos); return {rest:true, group:nx, note:restNote, marked:true}; }
     if(todays){
       return {group:todays.group, note:"", done:true};
     }
@@ -834,7 +836,7 @@ dialog:focus{outline:none}
     const g = C[pos];
     const n = restAfter();
     let streak = 0; for(let k=1;k<=n;k++){ const d = new Date(t+"T00:00"); d.setDate(d.getDate()-k); if(all.some(x=>x.date===iso(d))) streak++; else break; }
-    if(streak >= n) return {rest:true, group:g, note:`You've trained ${n} days in a row.`};
+    if(streak >= n) return {rest:true, group:g, note:restNote};
     return {group:g, note:""};
   }
 
@@ -843,7 +845,7 @@ dialog:focus{outline:none}
     const isRestDay = filter===REST;
     const n = isRestDay ? 0 : dayIds(filter).length;
     const sub = subHtml != null ? subHtml
-      : isRestDay ? esc(isRest(ad()) ? "Marked as rest day." : (p && p.rest ? p.note : "Rest day."))
+      : isRestDay ? esc(p && p.rest ? p.note : "Recovery is where the gains happen.")
       : esc(n ? `${n} exercise${n===1?"":"s"}` : "No exercises yet");
     $("#status").className = "status" + (ad()===today() && !em ? (filter===REST ? " is-today is-rest" : " is-today") : "");
     $("#plan").innerHTML = `<div class="plan">${label && label!=="Today" ? `<span>${esc(label)}</span>` : ""}<b>${isRestDay ? "Rest" : esc(dayLabel(filter))}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
