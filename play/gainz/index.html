@@ -1145,12 +1145,11 @@ dialog:focus{outline:none}
     renderCoverage();
     let restHtml = "";
     if(filter===REST){
-      const dayName = ad()===today() ? "today" : niceDate(ad());
       restHtml = isRest(ad())
         ? `<div class="restpanel"><b>Rest day</b><p>${ad()===today()?"Today is":longDate(ad())+" is"} marked as a rest day. Did some cardio? Add it below.</p><button class="btn ghost" data-act="unrest">${ic("undo")}Undo rest day</button></div>`
         : restSuggested
-          ? `<div class="restpanel"><b>Rest day</b><p>${esc(p.note.split(". If")[0])}. Going anyway? Pick your workout above, or start ${esc(dayLabel(p.group))}.</p><div class="btns" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="rest">${ic("moon")}Mark as rest</button><button class="btn ghost" data-act="train" data-g="${esc(p.group)}">${ic("lift")}Do ${esc(dayLabel(p.group))}</button></div></div>`
-          : `<div class="restpanel"><b>Rest?</b><p>Mark ${dayName} as a rest day.</p><button class="btn" data-act="rest">${ic("moon")}Mark ${dayName} as rest</button></div>`;
+          ? `<div class="restpanel"><b>Rest day</b><p>${esc(p.note.split(". If")[0])}. Going anyway? Pick your workout above, or start ${esc(dayLabel(p.group))}.</p><button class="btn ghost" data-act="train" data-g="${esc(p.group)}">${ic("lift")}Do ${esc(dayLabel(p.group))}</button></div>`
+          : `<div class="restpanel"><b>Rest day</b><p>Nothing to log. Did some cardio? Add it below.</p></div>`;
     }
     const planned = filter===REST ? [] : dayIds(filter);
     const extraIds = [...new Set([...(((prof().extras)||{})[ad()]||[]), ...state.logs.filter(l=>mine(l) && !l.base && l.date===ad() && (filter===REST ? !l.day : l.day===filter)).map(l=>l.exId)])].filter(id=>!planned.includes(id) && (filter!==REST || isCardio(exById(id)||{})));
@@ -1190,7 +1189,7 @@ dialog:focus{outline:none}
       </section>`;
     };
     const mainHtml = exs.length ? exs.map(ex=>exHtml(ex,false)).join("") : `<div class="empty">Nothing on ${esc(filter)} yet. Tap Add exercise below to add one for today.</div>`;
-    if(filter===REST){ $("#list").innerHTML = restHtml + (exs.length ? `<div class="cathead">Cardio</div>` + exs.map(ex=>exHtml(ex,false)).join("") : ""); return; }
+    if(filter===REST){ $("#list").innerHTML = restHtml + exs.map(ex=>exHtml(ex,false)).join(""); return; }
     $("#list").innerHTML = mainHtml;
   }
 
