@@ -1041,12 +1041,23 @@ dialog:focus{outline:none}
     tibialis:"Lift your toes and steady your ankle."
   };
   // Rest days: what's still recovering, and what the last 7 days have and haven't hit.
-  // Recovery is a rule of thumb, not a measurement: anything worked as a main muscle today or yesterday is recovering;
-  // big muscles worked two days ago are almost ready.
-  const BIG = new Set(["chest","lats","upperback","lowerback","glutes","quads","hamstrings"]);
+  // Recovery windows are rules of thumb from the literature, not measurements: single-joint and upper-body work recovers
+  // faster than multi-joint and lower-body work; abs, calves and forearms tolerate near-daily training; big lower-body
+  // and back muscles need about 3 days. Each tier: [days still recovering, last day "almost ready", label].
+  const TIER = {
+    fast:  [0, 0, "about a day"],
+    arms:  [0, 1, "about 36 hours"],
+    mid:   [1, 1, "about 2 days"],
+    big:   [1, 2, "about 3 days"]
+  };
+  const REC_TIER = {abs:"fast", calves:"fast", forearms:"fast", tibialis:"fast",
+    biceps:"arms", triceps:"arms", traps:"arms",
+    chest:"mid", shoulders:"mid", adductors:"mid",
+    quads:"big", hamstrings:"big", glutes:"big", lats:"big", upperback:"big", lowerback:"big"};
+  const tierOf = g => TIER[REC_TIER[g] || "mid"];
   function recovery(){
     const d0 = ad(), back = n => { const d = new Date(d0+"T00:00"); d.setDate(d.getDate()-n); return iso(d); };
-    const y1 = back(1), y2 = back(2), from = back(6);
+    const from = back(6), ago = d => Math.round((new Date(d0+"T00:00") - new Date(d+"T00:00")) / 864e5);
     const head = {}, grp = {};
     state.logs.forEach(l=>{
       if(!mine(l) || l.base || l.date < from || l.date > d0) return;
@@ -1059,7 +1070,8 @@ dialog:focus{outline:none}
         });
       });
     });
-    const stateOf = (t, g) => !t ? "nh" : !t.last ? (t.assist ? "as" : "nh") : t.last >= y1 ? "rc" : (BIG.has(g) && t.last === y2) ? "ar" : "wk";
+    const stateOf = (t, g) => { if(!t) return "nh"; if(!t.last) return t.assist ? "as" : "nh";
+      const n = ago(t.last), [rc, ar] = tierOf(g); return n <= rc ? "rc" : n <= ar ? "ar" : "wk"; };
     return {head, grp, stateOf};
   }
   const REC_LABEL = {rc:"Recovering", ar:"Almost ready", wk:"Ready", as:"Ready", nh:"Ready"};
@@ -1086,7 +1098,7 @@ dialog:focus{outline:none}
     html += `<div class="cov-key">${sw("lrc","Recovering")}${sw("lar","Almost ready")}${sw("lwk","Ready")}</div>`;
     const g = covSel.wk;
     if(g && MUSCLES[g]){
-      html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><p class="cov-role">${ROLE[g]||""}</p><ul>${Object.entries(MUSCLES[g].h).map(([h,label])=>{
+      html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><p class="cov-role">${ROLE[g]||""} Usually recovers in ${tierOf(g)[2]}.</p><ul>${Object.entries(MUSCLES[g].h).map(([h,label])=>{
         const t = rv.head[g+"."+h], k = rv.stateOf(t, g);
         const items = t ? [...t.items.values()].sort((a,b)=>b.date.localeCompare(a.date)) : [];
         const txt = items.length ? `${REC_LABEL[k]}. ` + items.map(({ex,date,w})=>`<b>${esc(ex.name)}</b> ${esc(niceDate(date))}${w<1?" (assist)":""}`).join(", ") : "Ready. Not trained in the last week.";
