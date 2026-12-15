@@ -449,7 +449,8 @@ dialog:focus{outline:none}
 .daylist li{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2) var(--s1) var(--s3);border-top:1px solid var(--rule);min-height:52px}
 .daylist li:first-child{border-top:0}
 .daylist li>span{flex:1;min-width:0;font-size:15px}
-.daylist li>span small{display:block;font-size:12px;color:var(--fire)}
+.daylist li>span small{display:block;font-size:12px;color:var(--bark-soft)}
+.daylist li.hid>span{color:var(--bark-soft)}
 .daylist .ib{flex:none;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--bark-soft);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .daylist .ib:disabled{opacity:.3;cursor:default}
 .daylist .ib:focus-visible{outline:2px solid var(--moss-ink)}
@@ -658,7 +659,7 @@ dialog:focus{outline:none}
   // Each person keeps their own ordered list per day (profile.dayEx). A day with no list yet starts from the owner's list for that day.
   const dayList = d => { const m = prof().dayEx; return m && Array.isArray(m[d]) ? m[d] : null; };
   const seedList = d => { const a = state.profiles.find(x=>x.id==="amrit"), l = a && a.dayEx && a.dayEx[d]; return Array.isArray(l) ? l : DEFAULT_DAYS[d] ? DEFAULT_DAYS[d].slice() : state.exercises.filter(e=>tagsOf(e).includes(d)).map(e=>e.id); };
-  const ensureList = d => { if(!dayList(d)) prof().dayEx = {...(prof().dayEx||{}), [d]: dayIds(d)}; return dayList(d); };
+  const ensureList = d => { if(!dayList(d)) prof().dayEx = {...(prof().dayEx||{}), [d]: rawIds(d)}; return dayList(d); };
   const dayNames = () => { const days = [...rot()]; if(!days.includes("Cardio")) days.push("Cardio"); return days; };
   const exInDay = (e, d) => dayIds(d).includes(e.id);
   // the archive of a day: every library exercise that suits the day and isn't on it
@@ -1453,24 +1454,24 @@ dialog:focus{outline:none}
   }
   // the selected day's exercises; only the owner changes them
   function dayEditor(d){
-    const ids = dayIds(d), can = role.all;
+    const ids = allIds(d), can = role.all;
     const bin = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
     const rows = ids.map(id=>{ const ex = exById(id); const bad = !allowedOn(ex, d);
-      return `<li data-id="${esc(id)}">${can ? `<button class="dlh" data-dlh aria-label="Reorder ${esc(ex.name)}. Use the arrow keys to move it." title="Drag to reorder">⋮⋮</button>` : ""}<span>${esc(ex.name)}${bad ? `<small>Works an excluded muscle</small>` : ""}</span>${can ? `<button class="ib rm" data-dl="rm" data-id="${esc(id)}" aria-label="Remove ${esc(ex.name)} from ${esc(d)}">${bin}</button>` : ""}</li>`; }).join("");
+      return `<li data-id="${esc(id)}"${bad ? ' class="hid"' : ""}>${can ? `<button class="dlh" data-dlh aria-label="Reorder ${esc(ex.name)}. Use the arrow keys to move it." title="Drag to reorder">⋮⋮</button>` : ""}<span>${esc(ex.name)}${bad ? `<small>Hidden: works a muscle that's off</small>` : ""}</span>${can ? `<button class="ib rm" data-dl="rm" data-id="${esc(id)}" aria-label="Remove ${esc(ex.name)} from ${esc(d)}">${bin}</button>` : ""}</li>`; }).join("");
     return `<div class="dayedit">${ids.length ? `<ul class="daylist">${rows}</ul>` : `<p class="daynote">No exercises on ${esc(d)} yet.</p>`}${can ? `<button class="btn ghost" data-dl="add"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add exercise</button>` : `<p class="daynote">Only the owner can change the exercises in a split.</p>`}</div>`;
   }
   $("#splitBox").addEventListener("click", e=>{
     const b = e.target.closest("[data-dl]"); if(!b || !role.all || !covDay) return;
     if(b.dataset.dl==="add"){ openLibrary("split", covDay); return; }
-    const l = ensureList(covDay).slice(), i = l.indexOf(b.dataset.id); if(i<0) return;
-    if(b.dataset.dl==="rm") l.splice(i,1);
+    const l = allIds(covDay), i = l.indexOf(b.dataset.id); if(i<0) return;
+    if(b.dataset.dl==="rm"){ l.splice(i,1); dropSplitAdd(covDay, b.dataset.id); }
     else { const j = b.dataset.dl==="up" ? i-1 : i+1; if(j<0 || j>=l.length) return; [l[i], l[j]] = [l[j], l[i]]; }
-    prof().dayEx = {...prof().dayEx, [covDay]: l}; persist(); renderSplitBox(); render();
+    ensureList(covDay); storeOrder(covDay, l); persist(); renderSplitBox(); render();
     const again = $(`#splitBox [data-dl="${b.dataset.dl}"][data-id="${b.dataset.id}"]`); again && !again.disabled && again.focus();
   });
   // Reordering a split day's exercises: drag the handle, or use the arrow keys on it
   let sdrag = null;
-  const saveDayOrder = ids => { prof().dayEx = {...prof().dayEx, [covDay]: ids}; persist(); renderSplitBox(); render(); };
+  const saveDayOrder = ids => { storeOrder(covDay, ids); persist(); renderSplitBox(); render(); };
   $("#splitBox").addEventListener("pointerdown", e=>{
     const h = e.target.closest("[data-dlh]"); if(!h || !role.all) return;
     e.preventDefault(); try{ h.setPointerCapture(e.pointerId); }catch(_){}
@@ -1531,7 +1532,7 @@ dialog:focus{outline:none}
     if(new Set(nm.map(n=>n.toLowerCase())).size !== nm.length) return err("Each day needs a different name.");
     if(spDraft.days.some(d=>d.on && (TYPE_GROUPS[d.type]||[]).length && (TYPE_GROUPS[d.type]||[]).every(g=>(d.exclude||[]).includes(g)))) return err("Each day needs at least one muscle group.");
     const me = prof(), kind = spDraft.kind, old = defOf(kind).days;
-    const days = spDraft.days.map(d=>({name:d.name, type:d.type, on:!!d.on, exclude:(d.exclude||[]).slice()}));
+    const days = spDraft.days.map(d=>({name:d.name, type:d.type, on:!!d.on, exclude:(d.exclude||[]).slice(), ...((d.add||[]).length ? {add:d.add.slice()} : {})}));
     // a renamed day keeps its exercise list and gym
     old.forEach((d,i)=>{ const nn = days[i] && days[i].name; if(!nn || nn===d.name) return;
       if(me.dayEx && me.dayEx[d.name] && !me.dayEx[nn]) me.dayEx = {...me.dayEx, [nn]: me.dayEx[d.name].slice()};
@@ -1544,7 +1545,7 @@ dialog:focus{outline:none}
   $("#spDel").onclick = () => {
     const me = prof(), kind = spDraft && spDraft.kind; if(!kind) return;
     $("#spDlg").close();
-    ask(`${me.name}'s ${splitName(kind)} goes back to the standard days and muscles. Their exercises and history stay.`, "Reset", "Reset split?").then(ok=>{ if(!ok) return;
+    ask(`${me.name}'s ${splitName(kind)} goes back to the standard days and muscles. Exercises added only for this version are removed; their own exercises and history stay.`, "Reset", "Reset split?").then(ok=>{ if(!ok) return;
       const ed = {...(me.splitEdits||{})}; delete ed[kind]; me.splitEdits = ed; me.split = splitOf(me); me.rotation = me.split.slice();
       userPicked = false; filter = null; covDay = null; persist(); renderSplitBox(); render(); toast(`${splitName(kind)} is back to default`); });
   };
@@ -1581,8 +1582,26 @@ dialog:focus{outline:none}
   $("#wDate").addEventListener("click", e=>{ try{ e.target.showPicker && e.target.showPicker(); }catch(_){} });
 
   // the exercises shown on a day, in display order
-  function dayIds(d){
+  // a day's own list (stored, or seeded)
+  function rawIds(d){
     return (dayList(d) || seedList(d)).filter(id=>{ const e = exById(id); return e && !e.gone && visible(e); });
+  }
+  // exercises an edited split adds to a day (removed again by Reset)
+  const splitAdds = d => ((dayDef(d)||{}).add || []).filter(id=>{ const e = exById(id); return e && !e.gone && visible(e); });
+  // everything on the day, including exercises for muscles switched off in the split (the split editor shows these)
+  const allIds = d => { const r = rawIds(d); return r.concat(splitAdds(d).filter(id=>!r.includes(id))); };
+  // what the day actually trains: exercises for switched-off muscles are left out
+  function dayIds(d){ return allIds(d).filter(id=>allowedOn(exById(id), d)); }
+  // save a new order for a day; ids may be a subset (hidden ones keep their place at the end) and may include split additions
+  function storeOrder(d, ids){
+    const r = rawIds(d), adds = new Set(splitAdds(d).filter(id=>!r.includes(id)));
+    const kept = r.filter(id=>!ids.includes(id) && !allowedOn(exById(id), d));
+    prof().dayEx = {...(prof().dayEx||{}), [d]: ids.filter(id=>!adds.has(id)).concat(kept)};
+  }
+  function dropSplitAdd(d, id){
+    const me = prof(), k = kindOf(me), ed = me.splitEdits && me.splitEdits[k]; if(!ed) return false;
+    const day = ed.days.find(x=>x.name===d); if(!day || !(day.add||[]).includes(id)) return false;
+    me.splitEdits = {...me.splitEdits, [k]: {...ed, days: ed.days.map(x=>x===day ? {...x, add: x.add.filter(i=>i!==id)} : x)}}; return true;
   }
   function addToDay(id, at){
     const ex = exById(id); if(!ex || ro()) return;
@@ -1596,7 +1615,7 @@ dialog:focus{outline:none}
     const ids = dayIds(filter), from = ids.indexOf(id); if(from<0) return;
     toIdx = Math.max(0, Math.min(ids.length-1, toIdx)); if(from===toIdx) return;
     ids.splice(from,1); ids.splice(toIdx,0,id);
-    prof().dayEx = {...prof().dayEx, [filter]: ids}; persist();
+    storeOrder(filter, ids); persist();
   }
 
   // Reordering needs a deliberate press-and-hold on the handle, so a tap or a scroll never moves anything.
