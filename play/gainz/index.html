@@ -776,7 +776,7 @@ dialog:focus{outline:none}
   const ensureGroups = () => { if(!state.groups) state.groups = ["Cardio"]; migrate(); migrateTags(); };
   ensureGroups();
 
-  let db = null;
+  let db = null, syncMsg = "";
   const lastSent = {}, writing = {}, dirty = {};
   const docOf = id => db.doc("gainz/" + id);
   const bodyOf = id => id==="directory"
@@ -1232,7 +1232,6 @@ dialog:focus{outline:none}
     $("#chips").innerHTML = gsShown.map(g=>`<button class="chip" aria-pressed="${g===filter}" data-g="${esc(g)}">${esc(dayLabel(g))}</button>`).join("")
       + `<button class="chip restchip" aria-pressed="${filter===REST}" data-g="${REST}">Rest</button>`;
     $("#addBtn").hidden = ro();
-    $("#addBtn").disabled = !!(window.claude && window.claude.use) && !db;
     renderCoverage();
     if(filter===REST){
       const dayName = ad()===today() ? "today" : niceDate(ad());
@@ -1836,7 +1835,7 @@ dialog:focus{outline:none}
     b.addEventListener("click", e=>{ e.stopPropagation(); if(d.id==="askDlg") $("#askNo").click(); else d.close(); });
     d.prepend(b);
   });
-  $("#addBtn").onclick = () => { try{ openLibrary("today", filter); } catch(err){ toast(`Couldn't open: ${(err && err.message) || err}`); console.error(err); } };
+  $("#addBtn").onclick = () => { if(window.claude && window.claude.use && !db){ toast(syncMsg || "Still loading your data. Try again in a moment."); return; } try{ openLibrary("today", filter); } catch(err){ toast(`Couldn't open: ${(err && err.message) || err}`); console.error(err); } };
   // Library sheet: every exercise grouped by its main muscle. "today" adds to this date only; "split" adds to a day of the split.
   let libMode = null, libDay = null;
   const libGroupOf = ex => isCardio(ex) ? "cardio" : (mainGroupsOf(ex)[0] || "other");
@@ -1945,7 +1944,7 @@ dialog:focus{outline:none}
   (async ()=>{
     if(!window.claude || !claude.use) return;
     const [d, user] = await Promise.all([claude.use("db"), claude.use("user")]);
-    if(!d) return;
+    if(!d){ syncMsg = "Couldn't connect to the shared data. Close Gainz and open it again."; $("#sync").textContent = "Not connected"; return; }
     const owner = user ? await user.isOwner() : false;
     role.all = owner; role.known = true;
     if(!owner){
@@ -1955,8 +1954,14 @@ dialog:focus{outline:none}
     render();
     const IDS = ["directory","amrit","wife","anshul"];
     let snaps;
-    try{ snaps = await Promise.all(IDS.map(id=>d.doc("gainz/"+id).get())); }
-    catch(e){ toast("Couldn't load shared data"); return; }
+    // a slow or flaky connection shouldn't leave the app stuck: retry a few times before giving up
+    for(let k=0;;k++){
+      try{ snaps = await Promise.all(IDS.map(id=>d.doc("gainz/"+id).get())); break; }
+      catch(e){
+        if(k>=4){ syncMsg = "Couldn't load the shared data. Close Gainz and open it again."; toast(syncMsg); $("#sync").textContent = "Not connected"; return; }
+        $("#sync").textContent = "Connecting…"; await new Promise(r=>setTimeout(r, 1500*(k+1)));
+      }
+    }
     db = d;
     const apply = (id, frozen) => {
       const data = JSON.parse(JSON.stringify(frozen));
