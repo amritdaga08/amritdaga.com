@@ -526,7 +526,10 @@ dialog:focus{outline:none}
 .rec-sum li{display:flex;gap:8px;align-items:flex-start}
 .rec-sum i{flex:none;width:12px;height:12px;border-radius:var(--r1);margin-top:4px}
 .rec-sum b{font-weight:600}
-.rec-act{display:flex;justify-content:center;margin-top:16px}
+.rec-act .btn{width:100%}
+.cov.restmode{background:none;border:0;padding:0}
+.list:empty{display:none}
+.restcard{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r5);margin-top:12px;padding:16px 12px}
 .cov-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:8px 0 2px;font-size:12px;color:var(--bark-soft)}
 .cov-key i{display:inline-block;width:12px;height:12px;border-radius:var(--r1);margin-right:4px;vertical-align:-2px}
 .cov-detail{margin:12px 4px 0;padding:12px 16px;border-radius:16px;background:var(--linen)}
@@ -1094,6 +1097,10 @@ dialog:focus{outline:none}
     const line = (k, label) => { const n = names(k); return n.length ? `<li><i class="l${k}"></i><div><b>${label}</b> ${esc(n.join(", "))}</div></li>` : ""; };
     const gaps = names("nh").concat(names("as"));
     const marked = isRest(ad());
+    const act = ro() ? "" : `<div class="rec-act">${marked
+      ? `<button class="btn ghost" data-act="unrest">${ic("undo")}Undo rest day</button>`
+      : `<button class="btn ghost" data-act="rest">${ic("moon")}Mark as rest day</button>`}</div>`;
+    if(!marked){ box.innerHTML = act; box.hidden = !act; return; }
     let html = `<div class="cov-title"><h3>Recovery and balance</h3><small>What needs rest and what\'s ready to train. Tap a muscle for details.</small></div>${figs("wk", (g,h)=>levelOf(g,h))}`;
     html += `<div class="cov-key">${sw("lrc","Recovering")}${sw("lar","Almost ready")}${sw("lwk","Ready")}</div>`;
     const g = covSel.wk;
@@ -1106,15 +1113,13 @@ dialog:focus{outline:none}
       }).join("")}</ul></div>`;
     }
     html += `<ul class="rec-sum">${line("rc","Recovering:")}${line("ar","Almost ready:")}${readyLine(gaps)}</ul>`;
-    if(!ro()) html += `<div class="rec-act">${marked
-      ? `<button class="btn ghost" data-act="unrest">${ic("undo")}Undo rest day</button>`
-      : `<button class="btn ghost" data-act="rest">${ic("moon")}Mark as rest day</button>`}</div>`;
-    box.innerHTML = html;
+    box.innerHTML = act + `<div class="restcard">${html}</div>`;
   }
   function renderCoverage(){
     const box = $("#cov");
     box.hidden = false;
     // on rest days the card leads the page; on training days it follows the list
+    box.classList.toggle("restmode", filter===REST);
     if(filter===REST){ if(box.nextElementSibling !== $("#list")) $("#list").before(box); renderRest(box); return; }
     if(box.previousElementSibling !== $("#addBtn")) $("#addBtn").after(box);
     const ids = new Set(state.logs.filter(l=>mine(l) && !l.base && l.date===ad()).map(l=>l.exId));
