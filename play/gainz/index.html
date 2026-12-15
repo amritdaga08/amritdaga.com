@@ -445,13 +445,23 @@ body.nodir [data-act=libdel]{display:none !important}
 .switch:focus-visible{outline:2px solid var(--moss-ink);outline-offset:2px}
 .custdays input.switch[type=checkbox]{width:44px;height:26px;min-height:0;padding:0;border:0;border-radius:13px;background:var(--rule)}
 .custdays input.switch[type=checkbox]:checked{background:var(--moss)}
-.mchips{order:3;flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:8px}
-#spDays .custname{order:1;flex:1}
-#spDays .switch{order:2;margin-left:auto}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;padding-top:var(--s1)}
+#spDays .switch{flex:none;margin-left:auto}
+.dayhead{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);min-height:44px;padding:0;border:0;background:transparent;color:var(--bark);font:500 15px var(--body);text-align:left;cursor:pointer}
+.dayhead span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dayhead small{flex:none;font-size:12px;color:var(--bark-soft)}
+.dayhead .dchev{flex:none;color:var(--bark-soft);transition:transform .2s}
+.dayhead[aria-expanded=true] .dchev{transform:rotate(180deg)}
+.dayhead:focus-visible{outline:2px solid var(--moss-ink);outline-offset:2px;border-radius:8px}
+.custdays li.off .dayhead span{color:var(--bark-soft);text-decoration:line-through}
+.daybody{flex-basis:100%;display:flex;flex-direction:column;gap:var(--s2);padding:var(--s1) 0 var(--s2)}
+.daybody[hidden]{display:none}
+dialog .daybody .dlab{margin:0;font-size:13px;font-weight:600;color:var(--bark-soft)}
+#spDays .daybody .custname{border:1.5px solid var(--rule);background:var(--paper);min-height:44px;padding:8px 12px}
 .mchips .chip{padding:6px 10px;min-height:32px;font-size:13px}
 .mchips .chip[aria-pressed=false]{background:var(--paper);border-color:var(--rule);color:var(--bark-soft);text-decoration:line-through;font-weight:500}
 .mchips .chip{-webkit-tap-highlight-color:transparent}
-.custdays li.off .mchips{display:none}
+.custdays li.off .daybody{display:none}
 #libSheet[open]{display:flex;flex-direction:column;height:85vh;height:85dvh;overflow:hidden;padding-bottom:0}
 .libtop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:0 0 12px}
 #libSheet .libtop h2{margin:0}
@@ -459,6 +469,7 @@ body.nodir [data-act=libdel]{display:none !important}
 .mclose{position:absolute;top:14px;right:10px;z-index:2;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--bark);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .mclose:focus-visible{outline:2px solid var(--moss-ink);outline-offset:2px}
 dialog:has(> .mclose) h2{padding-right:48px}
+dialog:focus{outline:none}
 #setSheet .setbar{padding-right:48px}
 .libclose:focus-visible{outline:2px solid var(--moss-ink);outline-offset:2px}
 .tileart img{width:46px;height:46px;object-fit:contain}
@@ -604,7 +615,7 @@ dialog:has(> .mclose) h2{padding-right:48px}
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
 <dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><div class="libtop"><h2 id="libTitle">Add exercise</h2><button type="button" class="libclose" data-libclose aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
-<dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><label for="spName">Name</label><input id="spName" maxlength="30" autocomplete="off" placeholder="e.g. Upper Lower (Pooja)"><label>Based on</label><div class="tagpick" id="spBase"></div><label>Days <span style="font-weight:400">(switch a day off to leave it out, tap a muscle to exclude it)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden>Delete</button><button type="button" class="btn ghost" id="spCancel">Cancel</button><button type="submit" class="btn">Save</button></div></form></dialog>
+<dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><label for="spName">Name</label><input id="spName" maxlength="30" autocomplete="off" placeholder="e.g. Upper Lower (Pooja)"><label>Based on</label><div class="tagpick" id="spBase"></div><label>Days <span style="font-weight:400">(tap a day to choose its muscles)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden>Delete</button><button type="button" class="btn ghost" id="spCancel">Cancel</button><button type="submit" class="btn">Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
 <dialog id="askDlg"><h2 id="askTitle">Are you sure?</h2><p id="askMsg"></p><div class="drow"><button type="button" class="btn ghost" id="askNo">Cancel</button><button type="button" class="btn" id="askYes">OK</button></div></dialog>
 <dialog id="dlg">
@@ -1573,11 +1584,14 @@ dialog:has(> .mclose) h2{padding-right:48px}
   }
   function renderSpDlg(){
     $("#spBase").innerHTML = Object.keys(SPLITS).map(k=>`<button type="button" class="chip" data-spbase="${esc(k)}" aria-pressed="${k===spDraft.base}" ${spDraft.id?"disabled":""}>${esc(k)}</button>`).join("");
-    $("#spDays").innerHTML = spDraft.days.map((d,i)=>`<li class="${d.on?"":"off"}"><input type="checkbox" role="switch" class="switch" data-spd="on" data-i="${i}" ${d.on?"checked":""} aria-label="Include ${esc(d.name)}"><input class="custname" data-spd="name" data-i="${i}" value="${esc(d.name)}" maxlength="20" aria-label="Name of this ${esc(d.type)} day"><div class="mchips" role="group" aria-label="Muscles on ${esc(d.name)}">${(TYPE_GROUPS[d.type]||[]).map(g=>`<button type="button" class="chip" data-spm="${g}" data-i="${i}" aria-pressed="${!(d.exclude||[]).includes(g)}">${esc(MUSCLES[g].n)}</button>`).join("")}</div></li>`).join("");
+    const chev = `<svg class="dchev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+    $("#spDays").innerHTML = spDraft.days.map((d,i)=>`<li class="${d.on?"":"off"}"><button type="button" class="dayhead" data-spx="${i}" aria-expanded="false" aria-controls="spd-${i}"><span>${esc(d.name)}</span>${(d.exclude||[]).length ? `<small>${d.exclude.length} excluded</small>` : ""}${chev}</button><input type="checkbox" role="switch" class="switch" data-spd="on" data-i="${i}" ${d.on?"checked":""} aria-label="Include ${esc(d.name)}"><div class="daybody" id="spd-${i}" hidden><label class="dlab" for="spn-${i}">Day name</label><input class="custname" id="spn-${i}" data-spd="name" data-i="${i}" value="${esc(d.name)}" maxlength="20"><div class="mchips" role="group" aria-label="Muscles on ${esc(d.name)}">${(TYPE_GROUPS[d.type]||[]).map(g=>`<button type="button" class="chip" data-spm="${g}" data-i="${i}" aria-pressed="${!(d.exclude||[]).includes(g)}">${esc(MUSCLES[g].n)}</button>`).join("")}</div></div></li>`).join("");
   }
   $("#spBase").addEventListener("click", e=>{ const b = e.target.closest("[data-spbase]"); if(!b || b.disabled) return; spDraft.base = b.dataset.spbase; spDraft.days = defOf(spDraft.base).days; renderSpDlg(); });
-  $("#spDays").addEventListener("click", e=>{ const b = e.target.closest("[data-spm]"); if(!b) return; const d = spDraft.days[+b.dataset.i], g = b.dataset.spm; d.exclude = (d.exclude||[]).includes(g) ? d.exclude.filter(x=>x!==g) : [...(d.exclude||[]), g]; b.setAttribute("aria-pressed", String(!d.exclude.includes(g))); });
-  $("#spDays").addEventListener("change", e=>{ const t = e.target.closest("[data-spd]"); if(!t) return; const d = spDraft.days[+t.dataset.i]; if(t.dataset.spd==="name") d.name = t.value.trim(); else { d[t.dataset.spd] = t.checked; t.closest("li").classList.toggle("off", !d.on); } });
+  $("#spDays").addEventListener("click", e=>{ const x = e.target.closest("[data-spx]"); if(x){ const open = x.getAttribute("aria-expanded")!=="true"; x.setAttribute("aria-expanded", String(open)); $("#spd-"+x.dataset.spx).hidden = !open; return; } });
+  $("#spDays").addEventListener("click", e=>{ const b = e.target.closest("[data-spm]"); if(!b) return; const d = spDraft.days[+b.dataset.i], g = b.dataset.spm; d.exclude = (d.exclude||[]).includes(g) ? d.exclude.filter(x=>x!==g) : [...(d.exclude||[]), g]; b.setAttribute("aria-pressed", String(!d.exclude.includes(g)));
+    const head = b.closest("li").querySelector(".dayhead"), n = d.exclude.length; let sm = head.querySelector("small"); if(n){ if(!sm){ sm = document.createElement("small"); head.querySelector(".dchev").before(sm); } sm.textContent = `${n} excluded`; } else if(sm) sm.remove(); });
+  $("#spDays").addEventListener("change", e=>{ const t = e.target.closest("[data-spd]"); if(!t) return; const d = spDraft.days[+t.dataset.i]; if(t.dataset.spd==="name"){ d.name = t.value.trim(); const hs = t.closest("li").querySelector(".dayhead > span"); if(hs) hs.textContent = d.name || "Untitled day"; } else { d[t.dataset.spd] = t.checked; t.closest("li").classList.toggle("off", !d.on); } });
   $("#spCancel").onclick = () => $("#spDlg").close();
   $("#spForm").addEventListener("input", ()=>{ $("#spErr").textContent = ""; });
   $("#spForm").addEventListener("submit", e=>{
@@ -1763,6 +1777,9 @@ dialog:has(> .mclose) h2{padding-right:48px}
     const b = e.target.closest("[data-move]"); if(!b || b.disabled) return;
     pickMove = b.dataset.move; renderTagPick(true);
   });
+  // opening a modal puts focus on the modal itself, so nothing inside it (like the close button) shows as active
+  document.querySelectorAll("dialog").forEach(d=>{ if(!d.hasAttribute("tabindex")) d.setAttribute("tabindex","-1"); });
+  { const show = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function(){ show.call(this); try{ this.focus({preventScroll:true}); }catch(_){} }; }
   // every modal gets a close button in its top right corner
   document.querySelectorAll("dialog").forEach(d=>{
     if(d.id==="libSheet") return;
