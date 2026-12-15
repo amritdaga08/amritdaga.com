@@ -285,7 +285,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chip.restchip{border-style:dashed}
 .chip.restchip[aria-pressed="true"]{border-style:solid;background:color-mix(in srgb,var(--bark-soft) 16%,var(--paper));border-color:var(--bark-soft);color:var(--bark)}
 .restpanel{padding:32px 16px;text-align:center}
-.restpanel.slim{padding:16px}
+.plan .link{min-height:0;font:inherit;font-weight:600}
 .restpanel b{display:block;font:400 28px var(--display);margin-bottom:4px}
 .restpanel p{margin:0 0 16px;color:var(--bark-soft);font-size:15px}
 
@@ -813,7 +813,10 @@ dialog:focus{outline:none}
   function renderPlan(p){
     const n = p.rest ? 0 : dayIds(p.group).map(exById).filter(e=>e && visible(e)).length;
     const sub = p.rest ? p.note : [n ? `${n} exercise${n===1?"":"s"}` : "", p.note.replace(/^Finish with /,"").replace(/\.$/,"").replace(/^10/,"Finish with 10")].filter(Boolean).join(" • ");
-    $("#plan").innerHTML = `<div class="plan ${p.rest?"rest":""}"><span>Today</span><b>${p.rest?"Rest":esc(dayLabel(p.group))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>`;
+    const subHtml = p.rest && /do [^]*$/.test(sub)
+      ? `${esc(sub.replace(/do [^]*$/, "do "))}<button class="link" data-act="train" data-g="${esc(p.group)}">${esc(dayLabel(p.group))}</button>.`
+      : esc(sub);
+    $("#plan").innerHTML = `<div class="plan ${p.rest?"rest":""}"><span>Today</span><b>${p.rest?"Rest":esc(dayLabel(p.group))}</b>${sub ? `<span>${subHtml}</span>` : ""}</div>`;
   }
 
   // Progress chart for one exercise: every logged max in order, starting max first.
@@ -1149,7 +1152,7 @@ dialog:focus{outline:none}
       restHtml = isRest(ad())
         ? `<div class="restpanel"><b>Rest day</b><p>${ad()===today()?"Today is":longDate(ad())+" is"} marked as a rest day. Did some cardio? Add it below.</p><button class="btn ghost" data-act="unrest">${ic("undo")}Undo rest day</button></div>`
         : restSuggested
-          ? `<div class="restpanel slim"><button class="btn ghost" data-act="train" data-g="${esc(p.group)}">${ic("lift")}Do ${esc(dayLabel(p.group))}</button></div>`
+          ? ""
           : `<div class="restpanel"><b>Rest day</b><p>Nothing to log. Did some cardio? Add it below.</p></div>`;
     }
     const planned = filter===REST ? [] : dayIds(filter);
