@@ -235,6 +235,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .plan b{display:block;margin:0;font:400 26px/1.15 var(--display);letter-spacing:-.01em}
 .plan span{font-size:14px;opacity:.9}
 .plan .link{color:inherit;min-height:0}
+.plan[data-act="pickday"]{cursor:pointer;transition:transform .15s ease}
+.plan[data-act="pickday"]:active{transform:scale(.985)}
+.plan b{display:flex;align-items:center;gap:6px}
+.plan .pchev{flex:none;opacity:.6;margin-top:3px}
+.picklist{display:flex;flex-direction:column;margin:0 -4px}
+.pickrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 4px;border:0;border-top:1px solid var(--rule);background:none;color:var(--bark);text-align:left;cursor:pointer;font:inherit}
+.pickrow:first-child{border-top:0}
+.pickrow > span:first-child{flex:1;min-width:0}
+.pickrow b{display:block;font:600 16px/1.3 var(--body)}
+.pickrow small{display:block;font-size:13px;color:var(--bark-soft);margin-top:2px}
+.pick-tag{flex:none;font:600 12px var(--body);color:var(--moss-ink);background:color-mix(in srgb,var(--moss) 16%,transparent);border-radius:999px;padding:4px 10px}
+.pick-on{flex:none;color:var(--moss-ink);display:grid;place-items:center}
 
 /* date stepper */
 .datebar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
@@ -578,6 +590,7 @@ dialog:focus{outline:none}
 
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
+<dialog id="dayPick" class="sheet" aria-labelledby="dayPickTitle"><h2 id="dayPickTitle">Today's workout</h2><div id="dayPickList" class="picklist"></div></dialog>
 <dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><div class="libtop"><h2 id="libTitle">Add exercise</h2><button type="button" class="libclose" data-libclose aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
 <dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><p class="hint2" id="spFor"></p><label>Days <span style="font-weight:400">(tap a day to choose its muscles)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset to default</button><button type="submit" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
@@ -826,11 +839,36 @@ dialog:focus{outline:none}
     return {group:g, note:""};
   }
 
-  function renderPlan(p){
-    const n = p.rest ? 0 : dayIds(p.group).map(exById).filter(e=>e && visible(e)).length;
-    const sub = p.rest ? p.note : [n ? `${n} exercise${n===1?"":"s"}` : "", p.note.replace(/^Finish with /,"").replace(/\.$/,"").replace(/^10/,"Finish with 10")].filter(Boolean).join(" • ");
-    const subHtml = esc(sub);
-    $("#plan").innerHTML = `<div class="plan ${p.rest?"rest":""}"><span>Today</span><b>${p.rest?"Rest":esc(dayLabel(p.group))}</b>${sub ? `<span>${subHtml}</span>` : ""}</div>`;
+  // label: TODAY / BACKDATING / EDITING; title: the chosen day (tap to switch); sub: one line of context
+  function renderPlan(p, label, subHtml, tone){
+    const isRestDay = filter===REST;
+    const n = isRestDay ? 0 : dayIds(filter).length;
+    const sub = subHtml != null ? subHtml
+      : isRestDay ? esc(isRest(ad()) ? "Marked as rest day." : (p && p.rest ? p.note : "Rest day."))
+      : esc(n ? `${n} exercise${n===1?"":"s"}` : "No exercises yet");
+    const cls = tone || (isRestDay ? "rest" : "");
+    $("#plan").innerHTML = `<div class="plan ${cls}" data-act="pickday" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${esc(label)}: ${esc(isRestDay ? "Rest" : dayLabel(filter))}. Change day"><span>${esc(label)}</span><b>${isRestDay ? "Rest" : esc(dayLabel(filter))}<svg class="pchev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></b>${sub ? `<span>${sub}</span>` : ""}</div>`;
+  }
+  function openDayPick(){
+    const p = ad()===today() ? plan() : null, nextG = p && p.group;
+    const row = (g, name, sub, extra) => `<button class="pickrow" data-pick="${esc(g)}" aria-pressed="${g===filter}"><span><b>${esc(name)}</b><small>${esc(sub)}</small></span>${extra}${g===filter ? `<span class="pick-on">${ic("check")}</span>` : ""}</button>`;
+    const days = dayNames().map(g=>{ const n = dayIds(g).length; return row(g, dayLabel(g), `${n} exercise${n===1?"":"s"}`, !em && g===nextG ? `<span class="pick-tag">Up next</span>` : ""); }).join("");
+    $("#dayPickTitle").textContent = ad()===today() ? "Today's workout" : `Workout for ${niceDate(ad())}`;
+    $("#dayPickList").innerHTML = days + row(REST, "Rest day", em || ro() ? "No workout" : "Marks the day as rest", "");
+    $("#dayPick").showModal();
+  }
+  function markRest(){
+    const lift = l => mine(l) && !l.base && l.date===ad() && !isCardio(exById(l.exId)||{});
+    const n = state.logs.filter(lift).length;
+    const doRest = () => { state.logs = state.logs.filter(l=>!lift(l)); if(!isRest(ad())) rests().push(ad()); userPicked = true; filter = REST; persist(); render(); toast("Rest day logged"); };
+    if(n) ask(`You logged ${n} exercise${n>1?"s":""} on this day. Marking it as rest removes ${n>1?"them":"it"}.`, "Mark as rest", "Make this a rest day?", "Keep workout").then(ok=>ok&&doRest());
+    else doRest();
+  }
+  // choosing a workout on a day marked as rest means you trained: the rest mark goes
+  function pickDay(g){
+    if(g===REST){ if(em || ro()){ filter = REST; userPicked = true; render(); } else markRest(); return; }
+    if(!em && !ro() && isRest(ad())){ prof().rests = rests().filter(d=>d!==ad()); persist(); }
+    filter = g; userPicked = true; openId = null; render();
   }
 
   // Progress chart for one exercise: every logged max in order, starting max first.
@@ -1098,10 +1136,7 @@ dialog:focus{outline:none}
     const line = (k, label) => { const n = names(k); return n.length ? `<li><i class="l${k}"></i><div><b>${label}</b> ${esc(n.join(", "))}</div></li>` : ""; };
     const gaps = names("nh").concat(names("as"));
     const marked = isRest(ad());
-    const act = ro() ? "" : `<div class="rec-act">${marked
-      ? `<button class="btn ghost" data-act="unrest">${ic("undo")}Undo rest day</button>`
-      : `<button class="btn ghost" data-act="rest">${ic("moon")}Mark as rest day</button>`}</div>`;
-    $("#restAct").innerHTML = act;
+    $("#restAct").innerHTML = ""; $("#restAct").hidden = true;
     if(!marked){ box.hidden = true; return; }
     const pl = ad()===today() ? plan() : null;
     const next = pl && pl.group && pl.group!==REST ? `<p class="rec-next">Up next: <button class="link" data-act="train" data-g="${esc(pl.group)}">${esc(dayLabel(pl.group))}</button></p>` : "";
@@ -1216,20 +1251,15 @@ dialog:focus{outline:none}
     $("#dateLabel").textContent = (em && em.moveTo!==em.orig ? "Move to " : "") + (shown===today() ? `${dl} (Today)` : dl);
     $("#nextDay").disabled = shown >= today();
     document.querySelector(".datepick").classList.toggle("is-today", shown === today());
-    if(em){
-      $("#plan").innerHTML = `<div class="plan back"><span>Editing</span><b>${longDate(em.orig)}</b><span>${em.moveTo!==em.orig ? `This workout will move to ${longDate(em.moveTo)} when you save.` : "Change weights, tick or untick exercises, or change the date. Nothing is saved until you tap Save."}</span></div>`;
-    }
-    else if(ad() === today()) renderPlan(p);
-    else {
-      const sess = sessions().find(x=>x.date===ad());
-      $("#plan").innerHTML = `<div class="plan back"><span>Backdating to</span><b>${longDate(ad())}</b><span>${sess?`Logged: ${esc(sess.group)}. `:"Nothing logged yet. "}<button class="link" data-act="gotoday" style="color:inherit">Back to today</button></span></div>`;
-    }
     const gsShown = gs;
     const restSuggested = !em && ad()===today() && p.rest && !p.marked;
     if(!userPicked) filter = (isRest(ad()) || restSuggested) ? REST : p.group;
     if(filter!==REST && (!filter || !gsShown.includes(filter))) filter = gsShown[0] || null;
-    $("#chips").innerHTML = gsShown.map(g=>`<button class="chip" aria-pressed="${g===filter}" data-g="${esc(g)}">${esc(dayLabel(g))}</button>`).join("")
-      + `<button class="chip restchip" aria-pressed="${filter===REST}" data-g="${REST}">Rest</button>`;
+    if(em) renderPlan(null, "Editing", esc(em.moveTo!==em.orig ? `Moves to ${niceDate(em.moveTo)} when you save.` : "Nothing is saved until you tap Save."), "back");
+    else if(ad() === today()) renderPlan(p, "Today");
+    else { const n = filter===REST ? 0 : dayIds(filter).length;
+      renderPlan(null, "Backdating", `${filter===REST ? "Rest day." : `${n} exercise${n===1?"":"s"}.`} <button class="link" data-act="gotoday">Back to today</button>`, "back"); }
+    $("#chips").innerHTML = ""; $("#chips").hidden = true;
     $("#addBtn").hidden = ro();
     renderCoverage();
     let restHtml = "";
@@ -1477,15 +1507,9 @@ dialog:focus{outline:none}
         break;
       case "edit": openDialog(ex); break;
       case "gotoday": setDate(today()); break;
-      case "train": filter = a.dataset.g; userPicked = true; openId = null; render(); break;
-      case "rest": {
-        const lift = l => mine(l) && !l.base && l.date===ad() && !isCardio(exById(l.exId)||{});
-        const n = state.logs.filter(lift).length;
-        const doRest = () => { state.logs = state.logs.filter(l=>!lift(l)); if(!isRest(ad())) rests().push(ad()); userPicked = true; filter = REST; persist(); render(); toast("Rest day logged"); };
-        if(n) ask(`You logged ${n} exercise${n>1?"s":""} on this day. Marking it as rest removes ${n>1?"them":"it"}.`, "Mark as rest", "Make this a rest day?", "Keep workout").then(ok=>ok&&doRest());
-        else doRest();
-        break;
-      }
+      case "train": pickDay(a.dataset.g); break;
+      case "pickday": openDayPick(); break;
+      case "rest": markRest(); break;
       case "unrest": prof().rests = rests().filter(d=>d!==ad()); userPicked = false; persist(); render(); break;
       case "editday": startEdit(selDate); break;
       case "deleteday": {
@@ -1698,6 +1722,8 @@ dialog:focus{outline:none}
   const shift = n => { const d = new Date((em ? em.moveTo : ad())+"T00:00"); d.setDate(d.getDate()+n); setDate(iso(d)); };
   $("#prevDay").onclick = () => shift(-1);
   $("#nextDay").onclick = () => shift(1);
+  $("#dayPickList").addEventListener("click", e=>{ const b = e.target.closest("[data-pick]"); if(!b) return; $("#dayPick").close(); pickDay(b.dataset.pick); });
+  $("#plan").addEventListener("keydown", e=>{ const c = e.target.closest('[data-act="pickday"]'); if(c && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); openDayPick(); } });
   $("#wDate").addEventListener("click", e=>{ try{ e.target.showPicker && e.target.showPicker(); }catch(_){} });
 
   // the exercises shown on a day, in display order
