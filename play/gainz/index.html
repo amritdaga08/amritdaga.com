@@ -1022,6 +1022,15 @@ dialog:has(> .mclose) h2{padding-right:48px}
   const figPaths = key => FIGS[key].r.map(([g,h,d])=>({g, h, d:[d]}));
   const covSel = {wk:null, set:null};
   let covPrev = null;
+  // The figure images are fetched once and kept in memory, so redrawing never re-requests them; a failed load is retried.
+  const FIGURL = {};
+  const figSrc = key => FIGURL[key] || `fig/${key}.webp`;
+  function loadFig(key, tries = 0){
+    fetch(`fig/${key}.webp`, {cache:"force-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(b=>{ FIGURL[key] = URL.createObjectURL(b); render(); if($("#setSheet").open) renderSplitBox(); if($("#libSheet").open) renderLibrary(); })
+      .catch(()=>{ if(tries < 4) setTimeout(()=>loadFig(key, tries+1), 1000 * 2 ** tries); });
+  }
+  ["mf","mb","ff","fb","heart"].forEach(k=>loadFig(k));
   function figureSvg(view, card, levelOf){
     const key = (prof().id === "wife" ? "f" : "m") + (view === "front" ? "f" : "b"), F = FIGS[key], mid = `mm-${card}-${key}`;
     const regs = figPaths(key).map(r=>{
@@ -1029,7 +1038,7 @@ dialog:has(> .mclose) h2{padding-right:48px}
       return r.d.map(d=>`<path class="m l${levelOf(r.g, r.h)}" d="${d}" data-mus="${r.g}" data-card="${card}" tabindex="0" role="button" aria-label="${esc(nm)}"/>`).join("");
     }).join("");
     const sel = covSel[card] ? figPaths(key).filter(r=>r.g===covSel[card]).flatMap(r=>r.d).map(d=>`<path d="${d}"/>`).join("") : "";
-    return `<svg viewBox="0 0 ${F.w} ${F.h}" role="group" aria-label="${view} of body"><defs><filter id="fe-${card}-${key}" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><image class="figimg" href="fig/${key}.webp" width="${F.w}" height="${F.h}"/><g class="muscles" filter="url(#fe-${card}-${key})">${regs}</g><g class="msel">${sel}</g></svg>`;
+    return `<svg viewBox="0 0 ${F.w} ${F.h}" role="group" aria-label="${view} of body"><defs><filter id="fe-${card}-${key}" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><image class="figimg" href="${figSrc(key)}" width="${F.w}" height="${F.h}"/><g class="muscles" filter="url(#fe-${card}-${key})">${regs}</g><g class="msel">${sel}</g></svg>`;
   }
   const figs = (card, levelOf) => `<div class="figs"><figure>${figureSvg("front",card,levelOf)}</figure><figure>${figureSvg("back",card,levelOf)}</figure></div>`;
   const sw = (c,t)=>`<span><i class="${c}"></i>${t}</span>`;
@@ -1784,11 +1793,11 @@ dialog:has(> .mclose) h2{padding-right:48px}
   }
   const libName = k => k==="cardio" ? "Cardio" : (MUSCLES[k] ? MUSCLES[k].n : "Other");
   function tileArt(k){
-    if(k==="cardio") return `<img src="fig/heart.webp" alt="">`;
+    if(k==="cardio") return `<img src="${figSrc("heart")}" alt="">`;
     const t = TILES[(prof().id==="wife" ? "f" : "m") + k]; if(!t) return "";
     const [key, x, y, w] = t, F = FIGS[key];
     const paths = figPaths(key).filter(r=>r.g===k).flatMap(r=>r.d).map(d=>`<path class="tm" d="${d}"/>`).join("");
-    return `<svg viewBox="${x} ${y} ${w} ${w}" aria-hidden="true"><image href="fig/${key}.webp" width="${F.w}" height="${F.h}"/>${paths}</svg>`;
+    return `<svg viewBox="${x} ${y} ${w} ${w}" aria-hidden="true"><image href="${figSrc(key)}" width="${F.w}" height="${F.h}"/>${paths}</svg>`;
   }
   function libGroups(){
     const d = libDay, by = {};
