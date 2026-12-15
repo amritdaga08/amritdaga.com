@@ -190,9 +190,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .cathead:first-child{border-top:0}
 .archbar{display:flex;align-items:center;border-top:1px solid var(--rule);background:var(--paper)}
 .archtoggle{flex:1;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:12px 16px;border:0;background:transparent;color:var(--bark-soft);font:600 14px var(--body);cursor:pointer;min-height:44px;text-align:left}
-.archfind{flex:none;width:44px;height:44px;margin-right:var(--s1);border:0;border-radius:12px;background:transparent;color:var(--bark-soft);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.archfind[aria-expanded=true]{color:var(--moss-ink);background:var(--linen)}
-.archtoggle:focus-visible,.archfind:focus-visible{outline:2px solid var(--moss-ink);outline-offset:-2px}
+.archtoggle .chev{flex:none;display:block;color:var(--bark-soft);transition:transform .2s}
+.archtoggle[aria-expanded=true] .chev{transform:rotate(180deg)}
+.archtoggle:focus-visible{outline:2px solid var(--moss-ink);outline-offset:-2px}
 .ex.droptop{box-shadow:inset 0 3px 0 var(--moss)}
 .ex.dropbottom{box-shadow:inset 0 -3px 0 var(--moss)}
 .empty.droptop{box-shadow:inset 0 0 0 2px var(--moss)}
@@ -427,8 +427,9 @@ body.ro .tick,body.ro .save,body.ro .restchip,body.ro .add,body.ro .handle,body.
 body.ro .val input{pointer-events:none;background:transparent}
 body.nodir [data-act=libdel]{display:none !important}
 .ex.arch .plus{font:500 22px/1 var(--body);letter-spacing:0;cursor:pointer;touch-action:auto;color:var(--moss-ink)}
-.archsearch{padding:4px 16px 12px;border-top:0}
-.archsearch input{width:100%;font:400 16px var(--body);color:var(--bark);background:var(--linen);border:1.5px solid transparent;border-radius:12px;padding:12px 16px;min-height:44px}
+.archsearch{position:relative;padding:4px 16px 12px;border-top:0}
+.archsearch svg{position:absolute;left:28px;top:calc(50% - 4px);transform:translateY(-50%);color:var(--bark-soft);pointer-events:none}
+.archsearch input{width:100%;font:400 16px var(--body);color:var(--bark);background:var(--linen);border:1.5px solid transparent;border-radius:12px;padding:12px 16px 12px 44px;min-height:44px}
 .archsearch input:focus-visible{outline:2px solid var(--moss-ink);outline-offset:0}
 .archnone{padding:16px;text-align:center;color:var(--bark-soft);font-size:14px}
 .custbox{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--rule)}
@@ -1138,9 +1139,8 @@ body.nodir [data-act=libdel]{display:none !important}
       const diff = cur && first && cur !== first ? cur.value - first.value : 0;
       const done = doneToday(ex.id);
       const gain = diff>0 ? `+${fmt(toDisp(diff,ex,filter))} ${unitText(ex,filter)} from start` : "";
-      const last = kind==="arch" && !done ? lastLogOf(ex.id) : null;
       const sub = done ? ["Done", gain].filter(Boolean).join(", ")
-        : kind==="arch" ? (last ? `Last: ${niceDate(last.date)} · ${last.value===0 ? "Bodyweight" : fmtW(last.value, ex, filter)}` : (ex.by && ex.by!==prof().id ? `Added by ${esc(byName(ex.by))}` : ""))
+        : kind==="arch" ? ""
         : gain || (cur && cur.value===0 ? "Bodyweight" : "");
       const open = openId===ex.id;
       const others = rot().filter(d=>d!==filter && dayIds(d).includes(ex.id));
@@ -1172,8 +1172,8 @@ body.nodir [data-act=libdel]{display:none !important}
     if(archAll.length){
       const list = archAll.slice().sort((a,b)=>a.name.localeCompare(b.name));
       const findIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`;
-      archHtml = `<div class="archbar"><button class="archtoggle" data-act="archive" aria-expanded="${archOpenNow}"><span>Archive · ${archAll.length}</span><span aria-hidden="true">${archOpenNow?"▴":"▾"}</span></button>${archOpenNow ? `<button class="archfind" data-act="archfind" aria-expanded="${archFind}" aria-label="Search the archive">${findIcon}</button>` : ""}</div>`
-        + (archOpenNow ? `${archFind ? `<div class="archsearch"><input type="search" id="archQ" placeholder="Search ${archAll.length} exercises" aria-label="Search the archive" autocomplete="off" value="${esc(archQ)}"></div>` : ""}<div class="archgrp">${list.map(ex=>exHtml(ex,"arch")).join("")}</div><p class="archnone" hidden>No exercises match.</p>` : "");
+      archHtml = `<div class="archbar"><button class="archtoggle" data-act="archive" aria-expanded="${archOpenNow}"><span>Archive · ${archAll.length}</span><svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>`
+        + (archOpenNow ? `<div class="archsearch">${findIcon}<input type="search" id="archQ" placeholder="Search ${archAll.length} exercises" aria-label="Search the archive" autocomplete="off" value="${esc(archQ)}"></div><div class="archgrp">${list.map(ex=>exHtml(ex,"arch")).join("")}</div><p class="archnone" hidden>No exercises match.</p>` : "");
     }
     const fin = ((prof().cardioAfter)||[]).includes(filter) ? myExercises().filter(e=>moveOf(e)==="Cardio" && !exs.includes(e)) : [];
     const finHtml = fin.length ? `<div class="cathead">Cardio finisher · 10 min</div>` + fin.map(ex=>exHtml(ex,"fin")).join("") : "";
@@ -1363,7 +1363,6 @@ body.nodir [data-act=libdel]{display:none !important}
     switch(a.dataset.act){
       case "unit": { const nx = wUnit(ex, filter)==="lb" ? "kg" : "lb"; (prof().units ||= {})[unitKey(ex, filter)] = nx; persist(); render(); toast(`${ex.name}: ${nx}`); break; }
       case "archive": archOpen[pid+"|"+filter] = a.getAttribute("aria-expanded")!=="true"; render(); break;
-      case "archfind": archFind = !archFind; if(!archFind) archQ = ""; render(); if(archFind){ const q = $("#archQ"); q && q.focus(); } break;
       case "toggle": openId = openId===ex.id?null:ex.id; render(); break;
       case "save": { const v = parseFloat(card.querySelector(".val input").value); if(v>=0) log(ex, fromDisp(v, ex, filter)); break; }
       case "tick":
@@ -1663,7 +1662,7 @@ body.nodir [data-act=libdel]{display:none !important}
     const b = e.target.closest("[data-move]"); if(!b || b.disabled) return;
     pickMove = b.dataset.move; renderTagPick(true);
   });
-  $("#addBtn").onclick = () => openDialog();
+  $("#addBtn").onclick = () => { try{ openDialog(); } catch(err){ toast(`Couldn't open: ${(err && err.message) || err}`); console.error(err); } };
   $("#cancelBtn").onclick = () => $("#dlg").close();
   $("#exForm").addEventListener("submit", ev=>{
     try{ submitExercise(); }
