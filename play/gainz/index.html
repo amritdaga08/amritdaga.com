@@ -285,6 +285,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chip.restchip{border-style:dashed}
 .chip.restchip[aria-pressed="true"]{border-style:solid;background:color-mix(in srgb,var(--bark-soft) 16%,var(--paper));border-color:var(--bark-soft);color:var(--bark)}
 .restpanel{padding:32px 16px;text-align:center}
+.restpanel.slim{padding:16px}
 .restpanel b{display:block;font:400 28px var(--display);margin-bottom:4px}
 .restpanel p{margin:0 0 16px;color:var(--bark-soft);font-size:15px}
 
@@ -1148,7 +1149,7 @@ dialog:focus{outline:none}
       restHtml = isRest(ad())
         ? `<div class="restpanel"><b>Rest day</b><p>${ad()===today()?"Today is":longDate(ad())+" is"} marked as a rest day. Did some cardio? Add it below.</p><button class="btn ghost" data-act="unrest">${ic("undo")}Undo rest day</button></div>`
         : restSuggested
-          ? `<div class="restpanel"><b>Rest day</b><p>${esc(p.note.split(". If")[0])}. Going anyway? Pick your workout above, or start ${esc(dayLabel(p.group))}.</p><button class="btn ghost" data-act="train" data-g="${esc(p.group)}">${ic("lift")}Do ${esc(dayLabel(p.group))}</button></div>`
+          ? `<div class="restpanel slim"><button class="btn ghost" data-act="train" data-g="${esc(p.group)}">${ic("lift")}Do ${esc(dayLabel(p.group))}</button></div>`
           : `<div class="restpanel"><b>Rest day</b><p>Nothing to log. Did some cardio? Add it below.</p></div>`;
     }
     const planned = filter===REST ? [] : dayIds(filter);
