@@ -188,7 +188,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .extags{display:block;font-weight:500;font-size:12px;color:var(--bark-soft);margin-bottom:8px}
 .cathead{padding:12px 16px 8px;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--moss-ink);border-top:1px solid var(--rule)}
 .cathead:first-child{border-top:0}
-.archbar{display:flex;width:100%;align-items:center;justify-content:space-between;padding:12px 16px;border:0;border-top:1px solid var(--rule);background:var(--paper);color:var(--bark-soft);font:600 14px var(--body);cursor:pointer;min-height:44px}
+.archbar{display:flex;align-items:center;border-top:1px solid var(--rule);background:var(--paper)}
+.archtoggle{flex:1;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:12px 16px;border:0;background:transparent;color:var(--bark-soft);font:600 14px var(--body);cursor:pointer;min-height:44px;text-align:left}
+.archfind{flex:none;width:44px;height:44px;margin-right:var(--s1);border:0;border-radius:12px;background:transparent;color:var(--bark-soft);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.archfind[aria-expanded=true]{color:var(--moss-ink);background:var(--linen)}
+.archtoggle:focus-visible,.archfind:focus-visible{outline:2px solid var(--moss-ink);outline-offset:-2px}
+.ex.droptop{box-shadow:inset 0 3px 0 var(--moss)}
+.ex.dropbottom{box-shadow:inset 0 -3px 0 var(--moss)}
+.empty.droptop{box-shadow:inset 0 0 0 2px var(--moss)}
+.sprow{display:flex;align-items:center;gap:var(--s1)}
+.sprow .pfrow{flex:1;min-width:0}
+.spedit{flex:none;min-height:44px;padding:0 var(--s3);border:0;background:transparent;color:var(--moss-ink);font:500 14px var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#spList .spnew{color:var(--moss-ink);font-weight:600}
+#spDlg .drow{flex-wrap:wrap}
+#spErr{color:var(--fire);min-height:0;margin:8px 0 0}
+#spErr:empty{display:none}
 .ex.arch .ex-name{color:var(--bark-soft)}
 
 /* buttons: pill, 48px, one primary per view */
@@ -521,6 +535,7 @@ body.nodir [data-act=libdel]{display:none !important}
 
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
+<dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><label for="spName">Name</label><input id="spName" maxlength="30" autocomplete="off" placeholder="e.g. Legs &amp; Cardio"><label>Based on</label><div class="tagpick" id="spBase"></div><label>Days <span style="font-weight:400">(untick to leave a day out)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden>Delete</button><button type="button" class="btn ghost" id="spCancel">Cancel</button><button type="submit" class="btn">Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
 <dialog id="askDlg"><h2 id="askTitle">Are you sure?</h2><p id="askMsg"></p><div class="drow"><button type="button" class="btn ghost" id="askNo">Cancel</button><button type="button" class="btn" id="askYes">OK</button></div></dialog>
 <dialog id="dlg">
@@ -571,12 +586,16 @@ body.nodir [data-act=libdel]{display:none !important}
     "Upper Lower": ["Upper A","Lower A","Upper B","Lower B"],
     "Push Pull Legs": ["Push","Pull","Legs"]
   };
-  const legacyKind = x => { const d = (x.split||x.rotation||[]).filter(s=>s!=="Rest" && s!=="Cardio"); if(d.join("|")==="Push|Pull|Legs") return "Push Pull Legs"; if(x.custom && !d.every(s=>/^(Upper|Lower)\b/.test(s))) return "Custom"; return "Upper Lower"; };
-  const kindOf = x => (x.kind==="Custom" && !x.custom) ? "Upper Lower" : (x.kind || legacyKind(x));
-  const customDays = x => { const out = []; ((x.custom||{}).days||[]).forEach(d=>{ if(d.on){ out.push(d.name); if(d.cardio) out.push("Cardio"); } }); return out; };
-  const splitOf = x => { const k = kindOf(x); const days = k==="Custom" ? customDays(x) : (SPLITS[k] || SPLITS["Upper Lower"]).slice(); return days.length ? days : SPLITS["Upper Lower"].slice(); };
+  const dayType0 = n => (/^(Upper|Lower|Push|Pull|Legs)\b/.exec(n)||[])[1] || n;
+  // a split's definition: built-in, or one the owner created (a variant of a built-in: days on or off, renamed, cardio days added)
+  const defOf = k => SPLITS[k] ? {id:k, name:k, base:k, days:SPLITS[k].map(n=>({name:n, type:dayType0(n), on:true, cardio:false}))} : ((state.splits||[]).find(x=>x.id===k) || null);
+  const legacyKind = x => { const d = (x.split||x.rotation||[]).filter(s=>s!=="Rest" && s!=="Cardio"); return d.join("|")==="Push|Pull|Legs" ? "Push Pull Legs" : "Upper Lower"; };
+  const kindOf = x => (x.kind && defOf(x.kind)) ? x.kind : legacyKind(x);
+  const daysOf = def => { const out = []; def.days.forEach(d=>{ if(d.on){ out.push(d.name); if(d.cardio) out.push("Cardio"); } }); return out; };
+  const splitOf = x => { const days = daysOf(defOf(kindOf(x))); return days.length ? days : SPLITS["Upper Lower"].slice(); };
   const splitKind = () => kindOf(prof());
-  const baseOf = x => kindOf(x)==="Custom" ? ((x.custom||{}).base || "Upper Lower") : kindOf(x);
+  const splitName = k => (defOf(k)||{}).name || k;
+  const baseOf = x => defOf(kindOf(x)).base;
   // training days in a row before rest is suggested
   const restAfterFor = base => base==="Push Pull Legs" ? 3 : 2;
   const restAfter = () => restAfterFor(baseOf(prof()));
@@ -587,7 +606,7 @@ body.nodir [data-act=libdel]{display:none !important}
   const tagsOf = e => e.tags && e.tags.length ? e.tags : (e.group ? [e.group] : []);
   const moveOf = e => e.move || (t => t.includes("Cardio") ? "Cardio" : t.includes("Core") ? "Core" : (t.includes("Legs") || t.includes("Lower")) ? "Legs" : (t.includes("Pull") || t.includes("Back")) ? "Pull" : "Push")(tagsOf(e));
   const typeOfDay = d => {
-    const c = kindOf(prof())==="Custom" && prof().custom, cd = c && c.days.find(x=>x.name===d);
+    const cd = defOf(kindOf(prof())).days.find(x=>x.name===d);
     if(cd) return cd.type;
     if(d==="Cardio") return "Cardio";
     const m = /^(Upper|Lower|Push|Pull|Legs)\b/.exec(d||""); return m ? m[1] : null;
@@ -664,7 +683,7 @@ body.nodir [data-act=libdel]{display:none !important}
   const lastSent = {}, writing = {}, dirty = {};
   const docOf = id => db.doc("gainz/" + id);
   const bodyOf = id => id==="directory"
-    ? {exercises: state.exercises.filter(e=>!e.by), groups: state.groups || ["Cardio"]}
+    ? {exercises: state.exercises.filter(e=>!e.by), groups: state.groups || ["Cardio"], splits: state.splits || []}
     : {profile: state.profiles.find(x=>x.id===id), logs: state.logs.filter(l=>(l.p||"amrit")===id), added: state.exercises.filter(e=>e.by===id)};
   async function flush(id){
     if(writing[id] && Date.now() - writing[id] < 15000) { dirty[id] = true; return "queued"; }
@@ -1127,7 +1146,7 @@ body.nodir [data-act=libdel]{display:none !important}
       const others = rot().filter(d=>d!==filter && dayIds(d).includes(ex.id));
       return `<section class="ex ${open?"open":""}${kind?" "+kind:""}" data-id="${ex.id}"${kind==="arch" ? ` data-name="${esc(ex.name.toLowerCase())}"` : ""}>
         <div class="ex-row">
-          ${kind==="arch" ? `<button class="handle plus" data-act="addto" aria-label="Add ${esc(ex.name)} to ${esc(filter)}" title="Add to ${esc(filter)}">+</button>` : kind ? "" : `<button class="handle" data-handle aria-label="Reorder ${esc(ex.name)}. Use arrow keys to move." title="Drag to reorder">⋮⋮</button>`}
+          ${kind==="arch" ? `<button class="handle" data-handle aria-label="Add ${esc(ex.name)} to ${esc(filter)}: drag it up, or press the up arrow" title="Drag up to add to ${esc(filter)}">⋮⋮</button>` : kind ? "" : `<button class="handle" data-handle aria-label="Reorder ${esc(ex.name)}. Use arrow keys to move." title="Drag to reorder">⋮⋮</button>`}
           <button class="ex-name" data-act="toggle" aria-expanded="${open}">${esc(ex.name)}<small class="${diff>0||done?"up":""}">${sub}</small></button>
           <div class="val">
             <input type="number" inputmode="decimal" step="0.5" min="0" value="${cur?fmt(toDisp(cur.value,ex,filter)):""}" ${ro()?"readonly":""} aria-label="${esc(ex.name)} max" data-cur="${cur?fmt(toDisp(cur.value,ex,filter)):""}">
@@ -1142,7 +1161,7 @@ body.nodir [data-act=libdel]{display:none !important}
           ${ls.length ? `<ul class="hist">${ls.slice(-8).reverse().map(l=>`<li><span>${l.base?"Starting max":niceDate(l.date)}</span><b>${fmtW(l.value, ex, filter)}</b></li>`).join("")}</ul>` : ""}
           <div class="links">
             <button class="link" data-act="edit">${canEditEx(ex) ? "Edit" : "Set PR"}</button>
-            ${kind==="arch" ? `<button class="link" data-act="addto">Add to ${esc(filter)}</button>` : kind ? "" : `<button class="link" data-act="remove">Remove from ${esc(filter)}</button>`}
+            ${kind ? "" : `<button class="link" data-act="remove">Remove from ${esc(filter)}</button>`}
             ${canEditEx(ex) ? `<button class="link danger" data-act="libdel">Delete from library</button>` : ""}
           </div>
         </div>
@@ -1151,19 +1170,17 @@ body.nodir [data-act=libdel]{display:none !important}
     const mainHtml = exs.length ? exs.map(ex=>exHtml(ex,false)).join("") : `<div class="empty">No ${esc(filter)} exercises yet. Tap Add exercise below.</div>`;
     let archHtml = "";
     if(archAll.length){
-      const withLast = archAll.map(e=>({e, l:lastLogOf(e.id)}));
-      const before = withLast.filter(x=>x.l).sort((a,b)=>a.l.date<b.l.date?1:a.l.date>b.l.date?-1:0).map(x=>x.e);
-      const lib = withLast.filter(x=>!x.l).map(x=>x.e).sort((a,b)=>a.name.localeCompare(b.name));
-      const grp = (title, list) => list.length ? `<div class="archgrp"><div class="cathead">${title}</div>${list.map(ex=>exHtml(ex,"arch")).join("")}</div>` : "";
-      archHtml = `<button class="archbar" data-act="archive" aria-expanded="${archOpenNow}"><span>Archive · ${archAll.length}</span><span aria-hidden="true">${archOpenNow?"▴":"▾"}</span></button>`
-        + (archOpenNow ? `<div class="archsearch"><input type="search" id="archQ" placeholder="Search ${archAll.length} exercises" aria-label="Search the archive" autocomplete="off" value="${esc(archQ)}"></div>${grp("Done before", before)}${grp("From the library", lib)}<p class="archnone" hidden>No exercises match.</p>` : "");
+      const list = archAll.slice().sort((a,b)=>a.name.localeCompare(b.name));
+      const findIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`;
+      archHtml = `<div class="archbar"><button class="archtoggle" data-act="archive" aria-expanded="${archOpenNow}"><span>Archive · ${archAll.length}</span><span aria-hidden="true">${archOpenNow?"▴":"▾"}</span></button>${archOpenNow ? `<button class="archfind" data-act="archfind" aria-expanded="${archFind}" aria-label="Search the archive">${findIcon}</button>` : ""}</div>`
+        + (archOpenNow ? `${archFind ? `<div class="archsearch"><input type="search" id="archQ" placeholder="Search ${archAll.length} exercises" aria-label="Search the archive" autocomplete="off" value="${esc(archQ)}"></div>` : ""}<div class="archgrp">${list.map(ex=>exHtml(ex,"arch")).join("")}</div><p class="archnone" hidden>No exercises match.</p>` : "");
     }
     const fin = ((prof().cardioAfter)||[]).includes(filter) ? myExercises().filter(e=>moveOf(e)==="Cardio" && !exs.includes(e)) : [];
     const finHtml = fin.length ? `<div class="cathead">Cardio finisher · 10 min</div>` + fin.map(ex=>exHtml(ex,"fin")).join("") : "";
     $("#list").innerHTML = mainHtml + finHtml + archHtml;
     filterArch();
   }
-  let archQ = "";
+  let archQ = "", archFind = false;
   function filterArch(){
     const q = archQ.trim().toLowerCase(), list = $("#list");
     let any = false;
@@ -1317,10 +1334,13 @@ body.nodir [data-act=libdel]{display:none !important}
     if(e.target.closest('[data-act="pfopen"]')){ openPf(); return; }
     if(e.target.closest('[data-act="spopen"]')){
       const cur = splitKind();
-      $("#spList").innerHTML = Object.keys(SPLITS).concat(prof().custom ? ["Custom"] : []).map(k=>`<button class="pfrow" data-sp="${esc(k)}" aria-current="${k===cur}"><span>${esc(k)}</span>${k===cur?'<b class="chk" aria-hidden="true">✓</b>':""}</button>`).join("");
+      const row = (k, label) => `<div class="sprow"><button class="pfrow" data-sp="${esc(k)}" aria-current="${k===cur}"><span>${esc(label)}</span>${k===cur?'<b class="chk" aria-hidden="true">✓</b>':""}</button>${role.all && !SPLITS[k] ? `<button class="spedit" data-spedit="${esc(k)}" aria-label="Edit ${esc(label)}">Edit</button>` : ""}</div>`;
+      $("#spList").innerHTML = Object.keys(SPLITS).map(k=>row(k, k)).join("") + (state.splits||[]).map(x=>row(x.id, x.name)).join("") + (role.all ? `<button class="pfrow spnew" data-spnew>+ Create split</button>` : "");
       $("#spSheet").showModal(); $("#spSheet").focus(); return;
     }
     if(e.target === $("#spSheet")){ $("#spSheet").close(); return; }
+    const spe = e.target.closest("[data-spedit]"); if(spe){ openSplitDlg(spe.dataset.spedit); return; }
+    if(e.target.closest("[data-spnew]")){ openSplitDlg(null); return; }
     const sp = e.target.closest("[data-sp]"); if(sp){ $("#spSheet").close(); covSel.set = null; covDay = null; setSplit(sp.dataset.sp); renderSplitBox(); return; }
     const pf = e.target.closest("[data-pf]"); if(pf){
       const inSet = $("#setSheet").open;
@@ -1343,6 +1363,7 @@ body.nodir [data-act=libdel]{display:none !important}
     switch(a.dataset.act){
       case "unit": { const nx = wUnit(ex, filter)==="lb" ? "kg" : "lb"; (prof().units ||= {})[unitKey(ex, filter)] = nx; persist(); render(); toast(`${ex.name}: ${nx}`); break; }
       case "archive": archOpen[pid+"|"+filter] = a.getAttribute("aria-expanded")!=="true"; render(); break;
+      case "archfind": archFind = !archFind; if(!archFind) archQ = ""; render(); if(archFind){ const q = $("#archQ"); q && q.focus(); } break;
       case "toggle": openId = openId===ex.id?null:ex.id; render(); break;
       case "save": { const v = parseFloat(card.querySelector(".val input").value); if(v>=0) log(ex, fromDisp(v, ex, filter)); break; }
       case "tick":
@@ -1375,7 +1396,7 @@ body.nodir [data-act=libdel]{display:none !important}
       case "saveEdit": saveEdit(); break;
       case "cancelEdit": cancelEdit(); break;
       case "logday": setDate(selDate); view = "workout"; render(); window.scrollTo(0,0); break;
-      case "addto": { const l = ensureList(filter); if(!l.includes(ex.id)) prof().dayEx = {...prof().dayEx, [filter]: [...l, ex.id]}; openId = null; persist(); render(); toast(`${ex.name} added to ${filter}`); break; }
+      case "addto": addToDay(ex.id, dayIds(filter).length); break;
       case "remove": {
         const d0 = filter;
         ask(`${ex.name} moves to ${prof().name}'s ${d0} archive. Its history stays, and everyone else's days stay as they are.`, "Remove", `Remove from ${d0}?`).then(ok=>{ if(ok){ const l = ensureList(d0); prof().dayEx = {...prof().dayEx, [d0]: l.filter(x=>x!==ex.id)}; openId = null; persist(); render(); } });
@@ -1435,60 +1456,65 @@ body.nodir [data-act=libdel]{display:none !important}
     const chip = (d, label) => `<button class="utab" role="tab" data-cday="${esc(d)}" aria-selected="${(covDay||"")===d}">${label}</button>`;
     const chev = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
     $("#splitBox").innerHTML = `<div class="setbar">
-        ${can ? `<button class="pill splitpick" data-act="spopen" aria-haspopup="dialog" aria-label="Split: ${esc(kind)}. Change split">${esc(kind)}${chev}</button>` : `<span class="pill splitpick ro">${esc(kind)}</span>`}
+        ${can ? `<button class="pill splitpick" data-act="spopen" aria-haspopup="dialog" aria-label="Split: ${esc(splitName(kind))}. Change split">${esc(splitName(kind))}${chev}</button>` : `<span class="pill splitpick ro">${esc(splitName(kind))}</span>`}
       </div>
       <div class="splitrow">
         <div class="daychips utabs" role="tablist" aria-label="Show coverage for">${chip("", "All")}${days.map(d=>chip(d, esc(d))).join("")}</div>
       </div>
-      ${renderSplitCoverage(kind)}${role.all ? customEditor(me) : ""}`;
+      ${renderSplitCoverage(kind)}`;
     nudgeFigs($("#splitBox"));
   }
-  // Custom split (owner only): a variant of a built-in split for one person
-  function customEditor(me){
-    const c = me.custom;
-    if(!c) return `<div class="custbox"><h3>Custom split for ${esc(me.name)}</h3><p>A variant of a standard split: switch days on or off, rename them, add cardio days. ${esc(me.name)} can then pick it.</p><div class="custbtns">${Object.keys(SPLITS).map(k=>`<button class="btn ghost" data-cust="new" data-base="${esc(k)}">Start from ${esc(k)}</button>`).join("")}</div></div>`;
-    const cyc = customDays(me);
-    return `<div class="custbox"><h3>Custom split for ${esc(me.name)}</h3><p>Based on ${esc(c.base)}. Cycle: ${cyc.length ? cyc.map(esc).join(" → ") : "no days switched on"}</p>
-      <ul class="custdays">${c.days.map((d,i)=>`<li class="${d.on?"":"off"}"><input type="checkbox" data-cust="on" data-i="${i}" ${d.on?"checked":""} aria-label="Include ${esc(d.name)}"><input class="custname" data-cust="name" data-i="${i}" value="${esc(d.name)}" aria-label="Name of the ${esc(d.base)} day"><label class="cc"><input type="checkbox" data-cust="cardio" data-i="${i}" ${d.cardio?"checked":""}>Cardio after</label></li>`).join("")}</ul>
-      <div class="custbtns">${kindOf(me)==="Custom" ? "" : `<button class="btn" data-cust="use">Use for ${esc(me.name)}</button>`}<button class="btn ghost" data-cust="del">Remove custom split</button></div></div>`;
+  // Creating or editing a split (owner only). Splits are shared: anyone can pick one.
+  let spDraft = null;
+  function openSplitDlg(id){
+    const x = id && (state.splits||[]).find(s=>s.id===id);
+    spDraft = x ? JSON.parse(JSON.stringify(x)) : {id:null, name:"", base:"Upper Lower", days:defOf("Upper Lower").days};
+    $("#spDlgTitle").textContent = x ? "Edit split" : "Create split";
+    $("#spName").value = spDraft.name; $("#spDel").hidden = !x; $("#spErr").textContent = "";
+    renderSpDlg(); $("#spSheet").close(); $("#spDlg").showModal();
   }
-  function customChanged(me){
-    if(kindOf(me)==="Custom"){ me.split = splitOf(me); me.rotation = me.split.slice(); }
-    userPicked = false; filter = null; persist(); renderSplitBox(); render();
+  function renderSpDlg(){
+    $("#spBase").innerHTML = Object.keys(SPLITS).map(k=>`<button type="button" class="chip" data-spbase="${esc(k)}" aria-pressed="${k===spDraft.base}" ${spDraft.id?"disabled":""}>${esc(k)}</button>`).join("");
+    $("#spDays").innerHTML = spDraft.days.map((d,i)=>`<li class="${d.on?"":"off"}"><input type="checkbox" data-spd="on" data-i="${i}" ${d.on?"checked":""} aria-label="Include ${esc(d.name)}"><input class="custname" data-spd="name" data-i="${i}" value="${esc(d.name)}" maxlength="20" aria-label="Name of this ${esc(d.type)} day"><label class="cc"><input type="checkbox" data-spd="cardio" data-i="${i}" ${d.cardio?"checked":""}>Cardio after</label></li>`).join("");
   }
-  $("#splitBox").addEventListener("change", e=>{
-    const t = e.target.closest("[data-cust]"); if(!t || !role.all) return;
-    const me = prof(), d = me.custom && me.custom.days[+t.dataset.i]; if(!d) return;
-    if(t.dataset.cust==="on") d.on = t.checked;
-    else if(t.dataset.cust==="cardio") d.cardio = t.checked;
-    else if(t.dataset.cust==="name"){
-      const nm = t.value.trim(); if(!nm || nm===d.name){ t.value = d.name; return; }
-      if(me.custom.days.some(x=>x!==d && x.name===nm) || nm==="Cardio"){ toast("That name is already used"); t.value = d.name; return; }
-      const ex = me.dayEx || {}; if(Array.isArray(ex[d.name]) && !Array.isArray(ex[nm])) me.dayEx = {...ex, [nm]: ex[d.name].slice()};
-      const gy = me.gyms || {}; if(gy[d.name] && !gy[nm]) me.gyms = {...gy, [nm]: gy[d.name]};
-      d.name = nm;
-    }
-    customChanged(me);
+  $("#spBase").addEventListener("click", e=>{ const b = e.target.closest("[data-spbase]"); if(!b || b.disabled) return; spDraft.base = b.dataset.spbase; spDraft.days = defOf(spDraft.base).days; renderSpDlg(); });
+  $("#spDays").addEventListener("change", e=>{ const t = e.target.closest("[data-spd]"); if(!t) return; const d = spDraft.days[+t.dataset.i]; if(t.dataset.spd==="name") d.name = t.value.trim(); else { d[t.dataset.spd] = t.checked; t.closest("li").classList.toggle("off", !d.on); } });
+  $("#spCancel").onclick = () => $("#spDlg").close();
+  $("#spForm").addEventListener("input", ()=>{ $("#spErr").textContent = ""; });
+  $("#spForm").addEventListener("submit", e=>{
+    e.preventDefault(); if(!role.all) return;
+    spDraft.days.forEach((d,i)=>{ const inp = $(`#spDays [data-spd=name][data-i="${i}"]`); if(inp) d.name = inp.value.trim(); });
+    const name = $("#spName").value.trim(), err = m => { $("#spErr").textContent = m; };
+    if(!name) return err("Give the split a name.");
+    if(Object.keys(SPLITS).some(k=>k.toLowerCase()===name.toLowerCase()) || (state.splits||[]).some(x=>x.id!==spDraft.id && x.name.toLowerCase()===name.toLowerCase())) return err("A split with that name already exists.");
+    if(!spDraft.days.some(d=>d.on)) return err("Keep at least one day.");
+    const nm = spDraft.days.map(d=>d.name);
+    if(nm.some(n=>!n)) return err("Every day needs a name.");
+    if(nm.some(n=>/^(cardio|rest)$/i.test(n))) return err("Cardio and Rest are added for you. Pick another day name.");
+    if(new Set(nm.map(n=>n.toLowerCase())).size !== nm.length) return err("Each day needs a different name.");
+    const old = spDraft.id && (state.splits||[]).find(x=>x.id===spDraft.id);
+    const def = {id: spDraft.id || "sp_"+uid(), name, base: spDraft.base, days: spDraft.days.map(d=>({name:d.name, type:d.type, on:!!d.on, cardio:!!d.cardio}))};
+    if(old){
+      // a renamed day keeps everyone's exercise list and gym for it
+      old.days.forEach((d,i)=>{ const nn = def.days[i].name; if(nn===d.name) return; state.profiles.forEach(p=>{ if(p.dayEx && p.dayEx[d.name] && !p.dayEx[nn]) p.dayEx = {...p.dayEx, [nn]: p.dayEx[d.name].slice()}; if(p.gyms && p.gyms[d.name] && !p.gyms[nn]) p.gyms = {...p.gyms, [nn]: p.gyms[d.name]}; }); });
+      state.splits = state.splits.map(x=>x.id===def.id ? def : x);
+    } else state.splits = [...(state.splits||[]), def];
+    state.profiles.forEach(p=>{ if(p.kind===def.id){ p.split = splitOf(p); p.rotation = p.split.slice(); } });
+    $("#spDlg").close(); userPicked = false; filter = null; persist(); renderSplitBox(); render(); toast(old ? `${name} updated` : `${name} created`);
   });
-  $("#splitBox").addEventListener("click", e=>{
-    const t = e.target.closest("button[data-cust]"); if(!t || !role.all) return;
-    const me = prof();
-    if(t.dataset.cust==="new"){
-      const base = t.dataset.base;
-      me.custom = {base, days: SPLITS[base].map(n=>({base:n, name:n, type:(/^(Upper|Lower|Push|Pull|Legs)\b/.exec(n)||[])[1]||n, on:true, cardio:false}))};
-      persist(); renderSplitBox(); return;
-    }
-    if(t.dataset.cust==="use"){ setSplit("Custom"); return; }
-    if(t.dataset.cust==="del"){
-      ask(`${me.name}'s custom split is removed. Their exercise lists and history stay.`, "Remove", "Remove custom split?").then(ok=>{ if(!ok) return; const base = me.custom.base; if(kindOf(me)==="Custom"){ me.kind = base; me.split = SPLITS[base].slice(); me.rotation = me.split.slice(); me.splitSince = today(); } delete me.custom; userPicked = false; filter = null; persist(); renderSplitBox(); render(); });
-    }
-  });
+  $("#spDel").onclick = () => {
+    const x = (state.splits||[]).find(s=>s.id===spDraft.id); if(!x) return;
+    const users = state.profiles.filter(p=>p.kind===x.id).map(p=>p.name);
+    $("#spDlg").close();
+    ask(`${x.name} is deleted.${users.length ? ` ${users.join(" and ")} ${users.length>1?"move":"moves"} to ${x.base}.` : ""} Exercise lists and history stay.`, "Delete", "Delete split?").then(ok=>{ if(!ok) return;
+      state.profiles.forEach(p=>{ if(p.kind===x.id){ p.kind = x.base; p.split = SPLITS[x.base].slice(); p.rotation = p.split.slice(); p.splitSince = today(); } });
+      state.splits = state.splits.filter(s=>s!==x); userPicked = false; filter = null; persist(); renderSplitBox(); render(); toast("Split deleted"); });
+  };
   function setSplit(name){
-    const me = prof(); if(!canWriteProfile(me.id) || splitKind()===name) return;
-    if(name==="Custom" && !me.custom) return;
+    const me = prof(); if(!canWriteProfile(me.id) || splitKind()===name || !defOf(name)) return;
     me.kind = name; me.split = splitOf(me); me.rotation = me.split.slice(); me.splitSince = today();
     userPicked = false; filter = null; persist(); renderSplitBox(); render();
-    toast(`${me.name}: ${name}`);
+    toast(`${me.name}: ${splitName(name)}`);
   }
   $("#splitBox").addEventListener("change", e=>{
     if(e.target.id==="splitSel"){ covSel.set = null; covDay = null; setSplit(e.target.value); }
@@ -1520,6 +1546,13 @@ body.nodir [data-act=libdel]{display:none !important}
   function dayIds(d){
     return (dayList(d) || seedList(d)).filter(id=>{ const e = exById(id); return e && !e.gone && visible(e); });
   }
+  function addToDay(id, at){
+    const ex = exById(id); if(!ex || ro()) return;
+    const l = ensureList(filter).filter(x=>x!==id);
+    l.splice(Math.max(0, Math.min(l.length, at)), 0, id);
+    prof().dayEx = {...prof().dayEx, [filter]: l}; openId = null; persist(); render(); toast(`${ex.name} added to ${filter}`);
+    const again = document.querySelector(`.ex:not(.arch)[data-id="${id}"] [data-handle]`); again && again.focus();
+  }
   function moveInGroup(id, toIdx){
     ensureList(filter);
     const ids = dayIds(filter), from = ids.indexOf(id); if(from<0) return;
@@ -1536,7 +1569,11 @@ body.nodir [data-act=libdel]{display:none !important}
     const {h, row, y} = pend; clearPend();
     const items = [...$("#list").querySelectorAll(".ex:not(.arch):not(.fin)")];
     openId = null;
-    drag = { h, row, items, idx: items.indexOf(row), startY: y, rects: items.map(el=>el.getBoundingClientRect()), target: items.indexOf(row), id: row.dataset.id };
+    if(row.classList.contains("arch")){
+      const bar = $("#list .archbar"), lr = $("#list").getBoundingClientRect();
+      drag = { add:true, h, row, items, startY: y, rect: row.getBoundingClientRect(), rects: items.map(el=>el.getBoundingClientRect()), archTop: bar ? bar.getBoundingClientRect().top : lr.bottom, listTop: lr.top, target: items.length, over: false, id: row.dataset.id };
+    }
+    else drag = { h, row, items, idx: items.indexOf(row), startY: y, rects: items.map(el=>el.getBoundingClientRect()), target: items.indexOf(row), id: row.dataset.id };
     row.classList.add("dragging"); document.body.classList.add("is-dragging");
     try{ navigator.vibrate && navigator.vibrate(15); }catch(_){}
   }
@@ -1553,6 +1590,17 @@ body.nodir [data-act=libdel]{display:none !important}
   document.addEventListener("pointermove", e=>{
     if(pend){ pend.y = e.clientY; if(Math.abs(e.clientX-pend.sx)>HOLD_SLOP || Math.abs(e.clientY-pend.sy)>HOLD_SLOP) clearPend(); return; }
     if(!drag) return;
+    if(drag.add){
+      const {row, items, rects, rect} = drag;
+      const dy = Math.max(drag.listTop - rect.top, Math.min(0, e.clientY - drag.startY));
+      row.style.transform = `translateY(${dy}px)`;
+      drag.over = e.clientY < drag.archTop;
+      drag.target = rects.filter(r=>r.top + r.height/2 < e.clientY).length;
+      items.forEach(el=>el.classList.remove("droptop","dropbottom"));
+      const empty = $("#list > .empty"); if(empty) empty.classList.toggle("droptop", drag.over);
+      if(drag.over && items.length){ if(drag.target < items.length) items[drag.target].classList.add("droptop"); else items[items.length-1].classList.add("dropbottom"); }
+      return;
+    }
     const {row, items, idx, rects} = drag;
     const top = rects[0].top, bottom = rects[rects.length-1].bottom;
     let dy = e.clientY - drag.startY;
@@ -1573,9 +1621,11 @@ body.nodir [data-act=libdel]{display:none !important}
     if(pend){ clearPend(); toast("Press and hold to reorder"); return; }
     if(!drag) return;
     const {id, target} = drag;
-    drag.items.forEach(el=>el.style.transform="");
+    drag.items.forEach(el=>{ el.style.transform=""; el.classList.remove("droptop","dropbottom"); });
+    drag.row.style.transform = "";
     drag.row.classList.remove("dragging"); document.body.classList.remove("is-dragging");
-    drag = null;
+    const d = drag; drag = null;
+    if(d.add){ if(d.over) addToDay(id, target); else render(); return; }
     moveInGroup(id, target); render();
   };
   document.addEventListener("pointerup", endDrag);
@@ -1585,6 +1635,7 @@ body.nodir [data-act=libdel]{display:none !important}
     if(e.key!=="ArrowUp" && e.key!=="ArrowDown") return;
     e.preventDefault();
     const id = h.closest(".ex").dataset.id;
+    if(h.closest(".ex").classList.contains("arch")){ if(e.key==="ArrowUp") addToDay(id, dayIds(filter).length); return; }
     const ids = dayIds(filter);
     moveInGroup(id, ids.indexOf(id) + (e.key==="ArrowUp"?-1:1)); render();
     const again = document.querySelector(`.ex[data-id="${id}"] [data-handle]`); again && again.focus();
@@ -1664,7 +1715,7 @@ body.nodir [data-act=libdel]{display:none !important}
     db = d;
     const apply = (id, frozen) => {
       const data = JSON.parse(JSON.stringify(frozen));
-      if(id==="directory"){ state.exercises = (data.exercises || []).map(e=>{ const c = {...e}; delete c.by; return c; }).concat(state.exercises.filter(e=>e.by)); state.groups = data.groups || ["Cardio"]; }
+      if(id==="directory"){ state.exercises = (data.exercises || []).map(e=>{ const c = {...e}; delete c.by; return c; }).concat(state.exercises.filter(e=>e.by)); state.groups = data.groups || ["Cardio"]; state.splits = data.splits || []; }
       else {
         state.exercises = state.exercises.filter(e=>e.by!==id).concat((data.added||[]).map(e=>({...e, by:id})));
         const i = state.profiles.findIndex(x=>x.id===id);
