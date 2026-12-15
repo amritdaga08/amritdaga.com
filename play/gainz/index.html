@@ -285,6 +285,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chip.restchip{border-style:dashed}
 .chip.restchip[aria-pressed="true"]{border-style:solid;background:color-mix(in srgb,var(--bark-soft) 16%,var(--paper));border-color:var(--bark-soft);color:var(--bark)}
 .plan .link{min-height:0;font:inherit;font-weight:600}
+.plan .nx{display:block}
 
 /* reorder */
 .ex.dragging{transition:none;position:relative;z-index:5;box-shadow:0 12px 28px -8px var(--lift);border-radius:var(--r4)}
@@ -805,7 +806,7 @@ dialog:focus{outline:none}
     const pos = cyclePos();
     const nextTrain = p => { for(let k=0;k<C.length;k++){ const g = C[(p+k)%C.length]; if(g!=="Rest") return g; } return C[0]; };
     const todays = all.find(x=>x.date===t);
-    if(isRest(t)){ const nx = nextTrain(C[pos]==="Rest" ? pos+1 : pos); return {rest:true, group:nx, note:`${dayLabel(nx)} next`, marked:true}; }
+    if(isRest(t)){ const nx = nextTrain(C[pos]==="Rest" ? pos+1 : pos); return {rest:true, group:nx, note:`Marked as rest day. Next: ${dayLabel(nx)}`, marked:true}; }
     if(todays){
       return {group:todays.group, note:"", done:true};
     }
@@ -813,15 +814,15 @@ dialog:focus{outline:none}
     const g = C[pos];
     const n = restAfter();
     let streak = 0; for(let k=1;k<=n;k++){ const d = new Date(t+"T00:00"); d.setDate(d.getDate()-k); if(all.some(x=>x.date===iso(d))) streak++; else break; }
-    if(streak >= n) return {rest:true, group:g, note:`You've trained ${n} days in a row. If you're training anyway, do ${dayLabel(g)}.`};
+    if(streak >= n) return {rest:true, group:g, note:`You've trained ${n} days in a row. Next: ${dayLabel(g)}`};
     return {group:g, note:""};
   }
 
   function renderPlan(p){
     const n = p.rest ? 0 : dayIds(p.group).map(exById).filter(e=>e && visible(e)).length;
     const sub = p.rest ? p.note : [n ? `${n} exercise${n===1?"":"s"}` : "", p.note.replace(/^Finish with /,"").replace(/\.$/,"").replace(/^10/,"Finish with 10")].filter(Boolean).join(" • ");
-    const subHtml = p.rest && /do [^]*$/.test(sub)
-      ? `${esc(sub.replace(/do [^]*$/, "do "))}<button class="link" data-act="train" data-g="${esc(p.group)}">${esc(dayLabel(p.group))}</button>.`
+    const subHtml = p.rest && /Next: [^]*$/.test(sub)
+      ? `${esc(sub.replace(/ ?Next: [^]*$/, ""))}<span class="nx">Next: <button class="link" data-act="train" data-g="${esc(p.group)}">${esc(dayLabel(p.group))}</button></span>`
       : esc(sub);
     $("#plan").innerHTML = `<div class="plan ${p.rest?"rest":""}"><span>Today</span><b>${p.rest?"Rest":esc(dayLabel(p.group))}</b>${sub ? `<span>${subHtml}</span>` : ""}</div>`;
   }
@@ -1329,7 +1330,27 @@ dialog:focus{outline:none}
     </div><div class="daydetail">${detail}</div>${summary}`;
   }
 
+  const SMOOTH = ["#plan", "#restAct", "#list", "#cov"];
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function render(){
+    if(calm() || !document.querySelector("#workoutView") || $("#workoutView").hidden) return renderNow();
+    const els = SMOOTH.map(q=>$(q)).filter(Boolean);
+    const h0 = els.map(e=>e.hidden ? 0 : e.getBoundingClientRect().height);
+    renderNow();
+    els.forEach((e,i)=>{
+      e.style.height = ""; e.style.overflow = "";
+      const h1 = e.hidden ? 0 : e.getBoundingClientRect().height;
+      if(e.hidden || Math.abs(h1 - h0[i]) < 1) return;
+      clearTimeout(e._glide);
+      e.style.transition = "none"; e.style.height = h0[i] + "px"; e.style.overflow = "hidden";
+      if(!h0[i]) e.style.opacity = "0";
+      e.getBoundingClientRect();
+      e.style.transition = "height .45s var(--breeze), opacity .3s ease";
+      e.style.height = h1 + "px"; e.style.opacity = "";
+      e._glide = setTimeout(()=>{ e.style.height = ""; e.style.overflow = ""; e.style.transition = ""; }, 480);
+    });
+  }
+  function renderNow(){
     const me = prof(), ab = $("#avatarBtn");
     ab.textContent = initial(me); ab.style.background = PCOLORS[me.id] || "#6B5A4A";
     ab.setAttribute("aria-label", `${me.name}. Switch profile`);
