@@ -227,7 +227,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tab[aria-selected="true"]{background:var(--pick);color:var(--moss-ink);font-weight:600}
 
 /* plan card: Moss when there's work to do */
-.plan{background:var(--open-bg);color:var(--open-fg);border-radius:var(--r5);padding:var(--s4) 16px 16px;margin-bottom:var(--s4);display:flex;flex-direction:column;gap:8px}
+.plan{background:var(--open-bg);color:var(--open-fg);border-radius:var(--r5);padding:20px 20px 20px;margin-bottom:var(--s4);display:flex;flex-direction:column;gap:8px}
 .plan.rest{background:var(--paper);color:var(--bark);border:1px solid var(--rule)}
 .plan.back{background:color-mix(in srgb,var(--sun) 12%,var(--paper));color:var(--bark);border:1px solid color-mix(in srgb,var(--sun) 35%,transparent)}
 .plan > span:first-child{display:block;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
@@ -292,7 +292,7 @@ body:not(.editing) .datepick input{pointer-events:none}
 .chip.restchip{border-style:dashed}
 .chip.restchip[aria-pressed="true"]{border-style:solid;background:color-mix(in srgb,var(--bark-soft) 16%,var(--paper));border-color:var(--bark-soft);color:var(--bark)}
 .plan .link{min-height:0;font:inherit;font-weight:600}
-.plan .nx{display:block}
+.plan .nx{white-space:nowrap}
 
 /* reorder */
 .ex.dragging{transition:none;position:relative;z-index:5;background:var(--paper);box-shadow:0 12px 28px -8px var(--lift);border-radius:var(--r4)}
@@ -821,7 +821,7 @@ dialog:focus{outline:none}
     const pos = cyclePos();
     const nextTrain = p => { for(let k=0;k<C.length;k++){ const g = C[(p+k)%C.length]; if(g!=="Rest") return g; } return C[0]; };
     const todays = all.find(x=>x.date===t);
-    if(isRest(t)){ const nx = nextTrain(C[pos]==="Rest" ? pos+1 : pos); return {rest:true, group:nx, note:`Marked as rest day. Next: ${dayLabel(nx)}`, marked:true}; }
+    if(isRest(t)){ const nx = nextTrain(C[pos]==="Rest" ? pos+1 : pos); return {rest:true, group:nx, note:`Marked as rest day. Up next: ${dayLabel(nx)}`, marked:true}; }
     if(todays){
       return {group:todays.group, note:"", done:true};
     }
@@ -829,15 +829,15 @@ dialog:focus{outline:none}
     const g = C[pos];
     const n = restAfter();
     let streak = 0; for(let k=1;k<=n;k++){ const d = new Date(t+"T00:00"); d.setDate(d.getDate()-k); if(all.some(x=>x.date===iso(d))) streak++; else break; }
-    if(streak >= n) return {rest:true, group:g, note:`You've trained ${n} days in a row. Next: ${dayLabel(g)}`};
+    if(streak >= n) return {rest:true, group:g, note:`You've trained ${n} days in a row. Up next: ${dayLabel(g)}`};
     return {group:g, note:""};
   }
 
   function renderPlan(p){
     const n = p.rest ? 0 : dayIds(p.group).map(exById).filter(e=>e && visible(e)).length;
     const sub = p.rest ? p.note : [n ? `${n} exercise${n===1?"":"s"}` : "", p.note.replace(/^Finish with /,"").replace(/\.$/,"").replace(/^10/,"Finish with 10")].filter(Boolean).join(" • ");
-    const subHtml = p.rest && /Next: [^]*$/.test(sub)
-      ? `${esc(sub.replace(/ ?Next: [^]*$/, ""))}<span class="nx">Next: <button class="link" data-act="train" data-g="${esc(p.group)}">${esc(dayLabel(p.group))}</button></span>`
+    const subHtml = p.rest && /Up next: [^]*$/.test(sub)
+      ? `${esc(sub.replace(/Up next: [^]*$/, ""))}<span class="nx">Up next: <button class="link" data-act="train" data-g="${esc(p.group)}">${esc(dayLabel(p.group))}</button></span>`
       : esc(sub);
     $("#plan").innerHTML = `<div class="plan ${p.rest?"rest":""}"><span>Today</span><b>${p.rest?"Rest":esc(dayLabel(p.group))}</b>${sub ? `<span>${subHtml}</span>` : ""}</div>`;
   }
