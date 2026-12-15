@@ -350,8 +350,8 @@ dialog.sheet h2{font-size:24px;margin:0 0 12px}
 .cov-set+.cov-sum{margin:0}
 dialog:focus,dialog:focus-visible{outline:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#splitBox .utabs{flex:none;display:flex;flex-wrap:nowrap;gap:0;overflow:hidden;touch-action:pan-y;border-bottom:1px solid var(--rule);margin:0;padding:0}
-#splitBox .utab{flex:1 1 0;min-width:0;padding:0 2px;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+#splitBox .utabs{flex:none;display:flex;flex-wrap:nowrap;gap:var(--s1);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-bottom:1px solid var(--rule);margin:0;padding:0}
+#splitBox .utab{flex:none;padding:0 var(--s3);font-size:15px}
 #splitBox .daychips::-webkit-scrollbar{display:none}
 .utab{flex:1 0 auto;position:relative;min-height:44px;padding:0 var(--s2);text-align:center;border:0;background:transparent;color:var(--bark-soft);font:500 15px var(--body);white-space:nowrap;cursor:pointer}
 .utab[aria-selected="true"]{color:var(--moss-ink);font-weight:600}
@@ -504,7 +504,7 @@ dialog:focus{outline:none}
 .librow:disabled:hover{background:transparent}
 .libnone{padding:24px 8px;text-align:center;color:var(--bark-soft)}
 .daylist{list-style:none;margin:0;padding:0;border:1px solid var(--rule);border-radius:var(--r4);overflow:hidden;background:var(--paper)}
-.daylist li{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2) var(--s1) var(--s4);border-top:1px solid var(--rule);min-height:52px}
+.daylist li{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2) var(--s1) var(--s3);border-top:1px solid var(--rule);min-height:52px}
 .daylist li:first-child{border-top:0}
 .daylist li>span{flex:1;min-width:0;font-size:15px}
 .daylist li>span small{display:block;font-size:12px;color:var(--fire)}
@@ -512,6 +512,12 @@ dialog:focus{outline:none}
 .daylist .ib:disabled{opacity:.3;cursor:default}
 .daylist .ib:focus-visible{outline:2px solid var(--moss-ink)}
 .daylist .ib.rm{color:var(--fire)}
+.dlh{flex:none;width:28px;min-height:44px;margin-left:calc(-1 * var(--s2));border:0;background:transparent;color:var(--bark-soft);font-size:18px;letter-spacing:-3px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center}
+.dlh:focus-visible{outline:2px solid var(--moss-ink);border-radius:8px}
+.daylist li.dragging{position:relative;z-index:2;background:var(--paper);box-shadow:0 6px 18px rgba(59,47,37,.18)}
+.daylist li.dragging .dlh{cursor:grabbing;color:var(--moss-ink)}
+.daylist li{transition:transform .15s ease}
+.daylist li.dragging{transition:none}
 .dayedit{display:flex;flex-direction:column;gap:var(--s3)}
 .dayedit .btn{align-self:flex-start;min-height:44px;font-size:14px;gap:var(--s2);padding:0 18px 0 14px}
 .daynote{margin:0;font-size:13px;color:var(--bark-soft)}
@@ -1557,11 +1563,9 @@ dialog:focus{outline:none}
   // the selected day's exercises; only the owner changes them
   function dayEditor(d){
     const ids = dayIds(d), can = role.all;
-    const up = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>`;
-    const dn = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
-    const x = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
-    const rows = ids.map((id,i)=>{ const ex = exById(id); const bad = !allowedOn(ex, d);
-      return `<li><span>${esc(ex.name)}${bad ? `<small>Works an excluded muscle</small>` : ""}</span>${can ? `<button class="ib" data-dl="up" data-id="${esc(id)}" ${i?"":"disabled"} aria-label="Move ${esc(ex.name)} up">${up}</button><button class="ib" data-dl="down" data-id="${esc(id)}" ${i<ids.length-1?"":"disabled"} aria-label="Move ${esc(ex.name)} down">${dn}</button><button class="ib rm" data-dl="rm" data-id="${esc(id)}" aria-label="Remove ${esc(ex.name)} from ${esc(d)}">${x}</button>` : ""}</li>`; }).join("");
+    const bin = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
+    const rows = ids.map(id=>{ const ex = exById(id); const bad = !allowedOn(ex, d);
+      return `<li data-id="${esc(id)}">${can ? `<button class="dlh" data-dlh aria-label="Reorder ${esc(ex.name)}. Use the arrow keys to move it." title="Drag to reorder">⋮⋮</button>` : ""}<span>${esc(ex.name)}${bad ? `<small>Works an excluded muscle</small>` : ""}</span>${can ? `<button class="ib rm" data-dl="rm" data-id="${esc(id)}" aria-label="Remove ${esc(ex.name)} from ${esc(d)}">${bin}</button>` : ""}</li>`; }).join("");
     return `<div class="dayedit">${ids.length ? `<ul class="daylist">${rows}</ul>` : `<p class="daynote">No exercises on ${esc(d)} yet.</p>`}${can ? `<button class="btn ghost" data-dl="add"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add exercise</button>` : `<p class="daynote">Only the owner can change the exercises in a split.</p>`}</div>`;
   }
   $("#splitBox").addEventListener("click", e=>{
@@ -1572,6 +1576,37 @@ dialog:focus{outline:none}
     else { const j = b.dataset.dl==="up" ? i-1 : i+1; if(j<0 || j>=l.length) return; [l[i], l[j]] = [l[j], l[i]]; }
     prof().dayEx = {...prof().dayEx, [covDay]: l}; persist(); renderSplitBox(); render();
     const again = $(`#splitBox [data-dl="${b.dataset.dl}"][data-id="${b.dataset.id}"]`); again && !again.disabled && again.focus();
+  });
+  // Reordering a split day's exercises: drag the handle, or use the arrow keys on it
+  let sdrag = null;
+  const saveDayOrder = ids => { prof().dayEx = {...prof().dayEx, [covDay]: ids}; persist(); renderSplitBox(); render(); };
+  $("#splitBox").addEventListener("pointerdown", e=>{
+    const h = e.target.closest("[data-dlh]"); if(!h || !role.all) return;
+    e.preventDefault(); try{ h.setPointerCapture(e.pointerId); }catch(_){}
+    const li = h.closest("li"), items = [...li.parentElement.children];
+    sdrag = { li, items, idx: items.indexOf(li), y: e.clientY, rects: items.map(x=>x.getBoundingClientRect()), target: items.indexOf(li) };
+    li.classList.add("dragging");
+  });
+  $("#splitBox").addEventListener("pointermove", e=>{
+    if(!sdrag) return;
+    const {li, items, idx, rects} = sdrag, h = rects[idx].height;
+    const dy = Math.max(rects[0].top - rects[idx].top, Math.min(rects[rects.length-1].bottom - rects[idx].bottom, e.clientY - sdrag.y));
+    li.style.transform = `translateY(${dy}px)`;
+    const c = rects[idx].top + h/2 + dy; let t = idx;
+    items.forEach((el,j)=>{ if(j===idx) return; const m = rects[j].top + rects[j].height/2;
+      if(j>idx && m < c){ el.style.transform = `translateY(${-h}px)`; t++; } else if(j<idx && m > c){ el.style.transform = `translateY(${h}px)`; t--; } else el.style.transform = ""; });
+    sdrag.target = t;
+  });
+  const endSdrag = ()=>{ if(!sdrag) return; const {items, idx, target} = sdrag; sdrag = null;
+    const ids = items.map(x=>x.dataset.id); if(target!==idx){ const [m] = ids.splice(idx,1); ids.splice(target,0,m); saveDayOrder(ids); } else { items.forEach(x=>{ x.style.transform=""; x.classList.remove("dragging"); }); } };
+  $("#splitBox").addEventListener("pointerup", endSdrag);
+  $("#splitBox").addEventListener("pointercancel", endSdrag);
+  $("#splitBox").addEventListener("keydown", e=>{
+    const h = e.target.closest && e.target.closest("[data-dlh]"); if(!h || !role.all || (e.key!=="ArrowUp" && e.key!=="ArrowDown")) return;
+    e.preventDefault();
+    const id = h.closest("li").dataset.id, ids = [...h.closest("ul").children].map(x=>x.dataset.id), i = ids.indexOf(id), j = i + (e.key==="ArrowUp" ? -1 : 1);
+    if(j<0 || j>=ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; saveDayOrder(ids);
+    const again = $(`#splitBox li[data-id="${id}"] [data-dlh]`); again && again.focus();
   });
   // Creating or editing a split (owner only). Splits are shared: anyone can pick one.
   let spDraft = null;
