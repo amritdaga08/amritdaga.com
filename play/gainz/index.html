@@ -453,6 +453,15 @@ body.nodir [data-act=libdel]{display:none !important}
 .mchips .chip{-webkit-tap-highlight-color:transparent}
 .custdays li.off .mchips{display:none}
 #libSheet[open]{display:flex;flex-direction:column;height:85vh;height:85dvh;overflow:hidden;padding-bottom:0}
+.libtop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:0 0 12px}
+#libSheet .libtop h2{margin:0}
+.libclose{flex:none;width:44px;height:44px;margin:0;border:0;border-radius:50%;background:var(--linen);color:var(--bark);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mclose{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:var(--linen);color:var(--bark);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mclose:focus-visible{outline:2px solid var(--moss-ink);outline-offset:2px}
+dialog:has(> .mclose) h2{padding-right:48px}
+#setSheet .setbar{padding-right:48px}
+.libclose:focus-visible{outline:2px solid var(--moss-ink);outline-offset:2px}
+.tileart img{width:46px;height:46px;object-fit:contain}
 #libSheet .libsearch{flex:none;position:relative;margin:0 0 var(--s3)}
 #libSheet .libsearch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--bark-soft);pointer-events:none}
 #libSheet .libsearch input{width:100%;font:400 16px var(--body);color:var(--bark);background:var(--linen);border:1.5px solid transparent;border-radius:12px;padding:12px 16px 12px 40px;min-height:44px}
@@ -594,7 +603,7 @@ body.nodir [data-act=libdel]{display:none !important}
 
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
-<dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><h2 id="libTitle">Add exercise</h2><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
+<dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><div class="libtop"><h2 id="libTitle">Add exercise</h2><button type="button" class="libclose" data-libclose aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
 <dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><label for="spName">Name</label><input id="spName" maxlength="30" autocomplete="off" placeholder="e.g. Upper Lower (Pooja)"><label>Based on</label><div class="tagpick" id="spBase"></div><label>Days <span style="font-weight:400">(switch a day off to leave it out, tap a muscle to exclude it)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden>Delete</button><button type="button" class="btn ghost" id="spCancel">Cancel</button><button type="submit" class="btn">Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
 <dialog id="askDlg"><h2 id="askTitle">Are you sure?</h2><p id="askMsg"></p><div class="drow"><button type="button" class="btn ghost" id="askNo">Cancel</button><button type="button" class="btn" id="askYes">OK</button></div></dialog>
@@ -1745,6 +1754,15 @@ body.nodir [data-act=libdel]{display:none !important}
     const b = e.target.closest("[data-move]"); if(!b || b.disabled) return;
     pickMove = b.dataset.move; renderTagPick(true);
   });
+  // every modal gets a close button in its top right corner
+  document.querySelectorAll("dialog").forEach(d=>{
+    if(d.id==="libSheet") return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "mclose"; b.setAttribute("aria-label", "Close");
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    b.addEventListener("click", e=>{ e.stopPropagation(); if(d.id==="askDlg") $("#askNo").click(); else d.close(); });
+    d.prepend(b);
+  });
   $("#addBtn").onclick = () => { try{ openLibrary("today", filter); } catch(err){ toast(`Couldn't open: ${(err && err.message) || err}`); console.error(err); } };
   // Library sheet: every exercise grouped by its main muscle. "today" adds to this date only; "split" adds to a day of the split.
   let libMode = null, libDay = null;
@@ -1766,7 +1784,7 @@ body.nodir [data-act=libdel]{display:none !important}
   }
   const libName = k => k==="cardio" ? "Cardio" : (MUSCLES[k] ? MUSCLES[k].n : "Other");
   function tileArt(k){
-    if(k==="cardio") return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:30px;height:30px"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>`;
+    if(k==="cardio") return `<img src="fig/heart.webp" alt="">`;
     const t = TILES[(prof().id==="wife" ? "f" : "m") + k]; if(!t) return "";
     const [key, x, y, w] = t, F = FIGS[key];
     const paths = figPaths(key).filter(r=>r.g===k).flatMap(r=>r.d).map(d=>`<path class="tm" d="${d}"/>`).join("");
@@ -1801,7 +1819,8 @@ body.nodir [data-act=libdel]{display:none !important}
   }
   $("#libQ").addEventListener("input", ()=>{ libQ = $("#libQ").value; renderLibrary(); });
   $("#libSheet").addEventListener("click", e=>{
-    if(e.target === $("#libSheet")){ $("#libSheet").close(); return; }
+    const r = $("#libSheet").getBoundingClientRect();
+    if(e.target.closest("[data-libclose]") || (e.target === $("#libSheet") && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))){ $("#libSheet").close(); return; }
     const cat = e.target.closest("[data-cat]"); if(cat){ libCat = cat.dataset.cat; renderLibrary(); $("#libList").scrollTop = 0; const bk = $("#libList [data-libback]"); bk && bk.focus(); return; }
     if(e.target.closest("[data-libback]")){ const was = libCat; libCat = null; renderLibrary(); const t = $(`#libList [data-cat="${was}"]`); t && t.focus(); return; }
     const b = e.target.closest("[data-lib]"); if(!b || b.disabled) return;
