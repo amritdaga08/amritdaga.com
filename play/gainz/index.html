@@ -246,6 +246,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .status{background:var(--paper);color:var(--bark);border:1px solid var(--rule);border-radius:var(--r5);padding:12px 12px 20px;margin-bottom:var(--s4)}
 .status .plan{background:none;color:inherit;border:0;padding:4px 8px 0;margin:0}
 .status.is-today{background:var(--open-bg);color:var(--open-fg);border-color:transparent}
+.status.is-today.is-rest{background:var(--rain)}
 .datebar{display:flex;align-items:center;gap:8px;margin-bottom:20px}
 .status .nav{width:40px;height:40px;background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 22%,transparent)}
 .status .datepick{min-height:40px;background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 22%,transparent)}
@@ -845,7 +846,7 @@ dialog:focus{outline:none}
     const sub = subHtml != null ? subHtml
       : isRestDay ? esc(isRest(ad()) ? "Marked as rest day." : (p && p.rest ? p.note : "Rest day."))
       : esc(n ? `${n} exercise${n===1?"":"s"}` : "No exercises yet");
-    $("#status").className = "status" + (ad()===today() && !em ? " is-today" : "");
+    $("#status").className = "status" + (ad()===today() && !em ? (filter===REST ? " is-today is-rest" : " is-today") : "");
     $("#plan").innerHTML = `<div class="plan">${label && label!=="Today" ? `<span>${esc(label)}</span>` : ""}<b>${isRestDay ? "Rest" : esc(dayLabel(filter))}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
   }
   function markRest(){
