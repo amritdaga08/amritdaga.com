@@ -1078,16 +1078,11 @@ dialog:focus{outline:none}
     return {head, grp, stateOf};
   }
   const REC_LABEL = {rc:"Recovering", ar:"Almost ready", wk:"Ready", as:"Ready", nh:"Ready"};
-  // Ready: muscles the last 7 days missed, with an exercise to plan for each (your own first, then the library's best)
+  // Ready: muscles the last 7 days missed
   function readyLine(gaps){
-    if(!gaps.length) return `<li><i class="lwk"></i><div><b>Ready:</b> everything else. Your last 7 days were balanced.</div></li>`;
-    const mineIds = new Set(rot().flatMap(d=>dayIds(d)));
-    const pool = libraryList().filter(ex=>!isCardio(ex));
-    const pick = name => { const g = Object.keys(MUSCLES).find(k=>MUSCLES[k].n===name);
-      const c = pool.filter(ex=>mainGroupsOf(ex)[0]===g).sort((a,b)=>(mineIds.has(b.id)-mineIds.has(a.id)) || (!!b.s - !!a.s) || a.name.localeCompare(b.name));
-      return c[0] ? c[0].name : null; };
-    const ideas = [...new Set(gaps.map(pick).filter(Boolean))].slice(0,3);
-    return `<li><i class="lwk"></i><div><b>Ready:</b> ${esc(gaps.join(", "))}.${ideas.length ? ` Try ${ideas.length>1 ? ideas.slice(0,-1).map(esc).join(", ")+" or "+esc(ideas[ideas.length-1]) : esc(ideas[0])} next.` : ""}</div></li>`;
+    return gaps.length
+      ? `<li><i class="lwk"></i><div><b>Ready:</b> ${esc(gaps.join(", "))}</div></li>`
+      : `<li><i class="lwk"></i><div><b>Ready:</b> everything else. Your last 7 days were balanced.</div></li>`;
   }
   function renderRest(box){
     const rv = recovery(), groups = Object.keys(MUSCLES);
