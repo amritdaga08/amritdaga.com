@@ -1902,7 +1902,7 @@ dialog:focus{outline:none}
       // adding on a rest day means you trained after all: clear the rest mark and log it under the planned day
       if(libDay===REST){ prof().rests = rests().filter(d=>d!==ad()); const sess = sessions().find(x=>x.date===ad()); const p = plan(); filter = sess ? sess.group : (p && p.group && p.group!==REST ? p.group : rot()[0]); userPicked = true; }
       const x = {...(prof().extras||{})}; x[ad()] = [...new Set([...(x[ad()]||[]), ex.id])]; prof().extras = x;
-      $("#libSheet").close(); persist(); render(); toast(`${ex.name} added for today`);
+      $("#libSheet").close(); persist(); render(); toast(`${ex.name} added for ${ad()===today() ? "today" : niceDate(ad())}`);
     } else {
       const l = ensureList(libDay); if(!l.includes(ex.id)) prof().dayEx = {...prof().dayEx, [libDay]: [...l, ex.id]};
       $("#libSheet").close(); persist(); renderSplitBox(); render(); toast(`${ex.name} added to ${libDay}`);
