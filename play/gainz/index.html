@@ -519,9 +519,9 @@ dialog:focus{outline:none}
 .msel path{fill:none;stroke:var(--bark);stroke-width:1.5;stroke-linejoin:round;pointer-events:none}
 .l0{--lz:transparent} .l1{--lz:#B9E0AE} .l2{--lz:#6FC160} .l3{--lz:#3B9B3A} .l4{--lz:#1E6B24}
 .l0{--lv:#E9B9A0} .l1{--lv:#CFD3B0} .l2{--lv:#9EBF86} .l3{--lv:#749F5E} .l4{--lv:#4F7A40}
-.lrc{--lz:#3F7FE0;--lv:#4A84DC} .lar{--lz:#9DC0F2;--lv:#A9C6F0} .lwk{--lz:#6FC160;--lv:#9EBF86} .las{--lz:#B9E0AE;--lv:#CFD3B0} .lnh{--lz:transparent;--lv:transparent}
+.lrc{--lz:#3F7FE0;--lv:#4A84DC} .lar{--lz:#9DC0F2;--lv:#A9C6F0} .lwk,.las{--lz:transparent;--lv:transparent} .lnh{--lz:transparent;--lv:transparent}
 .cov-key i,.cov-detail li > div i,.rec-sum i{background:var(--lv)}
-.cov-key i.lnh,.cov-detail li > div i.lnh,.rec-sum i.lnh{box-shadow:inset 0 0 0 1.5px var(--bark-soft)}
+.cov-key i:is(.lnh,.lwk,.las),.cov-detail li > div i:is(.lnh,.lwk,.las),.rec-sum i:is(.lnh,.lwk,.las){box-shadow:inset 0 0 0 1.5px var(--bark-soft)}
 .rec-sum{list-style:none;margin:12px 4px 0;padding:0;display:grid;gap:8px;font-size:14px;color:var(--bark)}
 .rec-sum li{display:flex;gap:8px;align-items:flex-start}
 .rec-sum i{flex:none;width:12px;height:12px;border-radius:var(--r1);margin-top:4px}
@@ -1072,7 +1072,7 @@ dialog:focus{outline:none}
     const gaps = names("nh").concat(names("as"));
     const marked = isRest(ad());
     let html = `<div class="cov-title"><h3>Recovery and balance</h3><small>Last 2 days for recovery, last 7 days for balance. Tap a muscle for details.</small></div>${figs("wk", (g,h)=>levelOf(g,h))}`;
-    html += `<div class="cov-key">${sw("lrc","Recovering")}${sw("lar","Almost ready")}${sw("lwk","Ready")}${sw("las","Assisted only")}${sw("lnh","Not hit")}</div>`;
+    html += `<div class="cov-key">${sw("lrc","Recovering")}${sw("lar","Almost ready")}${sw("lwk","Ready")}</div>`;
     const g = covSel.wk;
     if(g && MUSCLES[g]){
       html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><p class="cov-role">${ROLE[g]||""}</p><ul>${Object.entries(MUSCLES[g].h).map(([h,label])=>{
