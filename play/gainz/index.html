@@ -1229,7 +1229,7 @@ body.nodir [data-act=libdel]{display:none !important}
     else if(selDate===t) detail = `<div class="sess"><h3>Today</h3><div class="when">Nothing logged yet.</div>${btn("Log today's workout")}</div>`;
     else detail = `<div class="sess"><h3>Rest</h3><div class="when">${longDate(selDate)}</div>${btn("Log a workout for this day")}</div>`;
     const used = [...new Set(ss.map(x=>x.group))];
-    const allGroups = rot().concat(used.filter(g=>!rot().includes(g)));
+    const allGroups = rot(); // only the days of the split being followed
     const mPrefix = `${y}-${String(m+1).padStart(2,"0")}`;
     const count = pred => { const c = {}; ss.filter(pred).forEach(x=>c[x.group]=(c[x.group]||0)+1); return c; };
     const mc = count(x=>x.date.startsWith(mPrefix)), ac = count(()=>true);
