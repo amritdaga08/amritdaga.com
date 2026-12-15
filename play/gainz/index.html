@@ -94,6 +94,7 @@
   --t1:#4A7243; --t2:#2D63A6; --t3:#9A4A0A; --t4:#B42318; --t5:#6B5A4A; --t6:#3B2F25; --t-ink:#FFFDF8;
   --pick:color-mix(in srgb,var(--sage) 20%,transparent);
   --scrim:rgba(59,47,37,.45); --lift:rgba(59,47,37,.18); --raised:#FFFDF8; --edge:transparent;
+  --rest-bg:var(--paper); --rest-fg:var(--bark); --rest-line:var(--rain); --rest-title:var(--rain);
   /* legacy names the script still uses */
   --bg:var(--linen); --surface:var(--paper); --ink:var(--bark); --muted:var(--bark-soft); --line:var(--rule);
   --plate:var(--open-bg); --plate-ink:var(--open-fg); --up:var(--sprout); --danger:var(--fire);
@@ -111,6 +112,7 @@
     --moss:#9DC394; --moss-ink:#A9CF9F; --open-bg:#9DC394; --open-fg:#1D1914;
     --rain:#9CC3F0; --sun:#F5A65B; --fire:#F59A92; --sprout:#A9CF9F;
     --scrim:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45); --raised:#302921; --edge:rgba(239,230,216,.14);
+  --rest-bg:var(--rain); --rest-fg:var(--open-fg); --rest-line:transparent; --rest-title:inherit;
     --t1:#9DC394; --t2:#9CC3F0; --t3:#F5A65B; --t4:#F59A92; --t5:#BCAB95; --t6:#EFE6D8; --t-ink:#1D1914;
     color-scheme:dark;
   }
@@ -120,6 +122,7 @@
   --moss:#9DC394; --moss-ink:#A9CF9F; --open-bg:#9DC394; --open-fg:#1D1914;
   --rain:#9CC3F0; --sun:#F5A65B; --fire:#F59A92; --sprout:#A9CF9F;
   --scrim:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45); --raised:#302921; --edge:rgba(239,230,216,.14);
+  --rest-bg:var(--rain); --rest-fg:var(--open-fg); --rest-line:transparent; --rest-title:inherit;
   --t1:#9DC394; --t2:#9CC3F0; --t3:#F5A65B; --t4:#F59A92; --t5:#BCAB95; --t6:#EFE6D8; --t-ink:#1D1914;
   color-scheme:dark;
 }
@@ -175,10 +178,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .trend-x{display:flex;justify-content:space-between;font-size:12px;color:var(--bark-soft)}
 .trend-empty{margin:2px 0 12px;padding:12px 16px;border-radius:16px;background:var(--linen);font-size:14px;color:var(--bark-soft)}
 .ex.open .detail{display:block}
-.hist{list-style:none;margin:0 0 12px;padding:0;font-size:14px;color:var(--bark-soft)}
-.hist li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--rule)}
-.hist li:first-child{border-top:0}
-.hist b{color:var(--bark);font-weight:600;font-variant-numeric:tabular-nums}
 .links{display:flex;gap:16px}
 .btn{gap:8px}
 .btn>svg,.link>svg{flex:none}
@@ -189,7 +188,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .add:hover{background:var(--paper)}
 .add:disabled{opacity:.5;cursor:default}
 .empty{padding:32px 16px;text-align:center;color:var(--bark-soft)}
-.extags{display:block;font-weight:500;font-size:12px;color:var(--bark-soft);margin-bottom:8px}
 .cathead{padding:12px 16px 8px;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--moss-ink);border-top:1px solid var(--rule)}
 .cathead:first-child{border-top:0}
 .ex.paired{position:relative}
@@ -246,7 +244,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .status{background:var(--paper);color:var(--bark);border:1px solid var(--rule);border-radius:var(--r5);padding:12px 12px 20px;margin-bottom:var(--s4)}
 .status .plan{background:none;color:inherit;border:0;padding:4px 8px 0;margin:0}
 .status.is-today{background:var(--open-bg);color:var(--open-fg);border-color:transparent}
-.status.is-today.is-rest{background:var(--rain)}
+.status.is-today.is-rest{background:var(--rest-bg);color:var(--rest-fg);border-color:var(--rest-line);box-shadow:inset 0 0 0 1px var(--rest-line)}
+.status.is-rest .plan b{color:var(--rest-title)}
 .datebar{display:flex;align-items:center;gap:8px;margin-bottom:20px}
 .status .nav{width:40px;height:40px;background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 22%,transparent)}
 .status .datepick{min-height:40px;background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 22%,transparent)}
@@ -307,7 +306,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* reorder */
 .ex.dragging{transition:none;position:relative;z-index:5;background:var(--paper);box-shadow:0 12px 28px -8px var(--lift);border-radius:var(--r4)}
-.handle{flex:none;width:28px;min-height:44px;margin-left:-8px;border:0;background:transparent;color:var(--bark-soft);font-size:18px;letter-spacing:-3px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center}
+.handle{flex:none;width:24px;min-height:44px;margin-left:-6px;margin-right:-6px;border:0;background:transparent;color:var(--bark-soft);font-size:18px;letter-spacing:-3px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center}
 .ex.dragging .handle{cursor:grabbing;color:var(--moss-ink)}
 .ex.pressing{background:var(--paper)}
 body.is-dragging{user-select:none;-webkit-user-select:none}
@@ -592,7 +591,7 @@ dialog:focus{outline:none}
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
 <dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><div class="libtop"><h2 id="libTitle">Add exercise</h2><button type="button" class="libclose" data-libclose aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
-<dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><p class="hint2" id="spFor"></p><label>Days <span style="font-weight:400">(tap a day to choose its muscles)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset to default</button><button type="submit" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div></form></dialog>
+<dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><p class="hint2" id="spFor"></p><label>Days</label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset to default</button><button type="submit" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
 <dialog id="askDlg"><h2 id="askTitle">Are you sure?</h2><p id="askMsg"></p><div class="drow"><button type="button" class="btn ghost" id="askNo">Cancel</button><button type="button" class="btn" id="askYes">OK</button></div></dialog>
 <dialog id="dlg">
@@ -852,7 +851,7 @@ dialog:focus{outline:none}
   function markRest(){
     const lift = l => mine(l) && !l.base && l.date===ad() && !isCardio(exById(l.exId)||{});
     const n = state.logs.filter(lift).length;
-    const doRest = () => { state.logs = state.logs.filter(l=>!lift(l)); if(!isRest(ad())) rests().push(ad()); userPicked = true; filter = REST; persist(); render(); toast("Rest day logged"); };
+    const doRest = () => { state.logs = state.logs.filter(l=>!lift(l)); if(!isRest(ad())) rests().push(ad()); userPicked = true; filter = REST; persist(); render(); };
     if(n) ask(`You logged ${n} exercise${n>1?"s":""} on this day. Marking it as rest removes ${n>1?"them":"it"}.`, "Mark as rest", "Make this a rest day?", "Keep workout").then(ok=>ok&&doRest());
     else doRest();
   }
@@ -892,7 +891,7 @@ dialog:focus{outline:none}
         ${vals.map((v,i)=>`<circle class="t-dot${i===bi?" best":""}${i===last?" last":""}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i===last||i===bi?4.5:3}"/>`).join("")}
         ${label(0, fmt(vals[0]), "t-lbl")}${bi!==0 && bi!==last ? label(bi, fmt(best), "t-lbl best") : ""}${last!==0 ? label(last, fmt(vals[last]), "t-lbl strong") : ""}
       </svg>
-      <div class="trend-x"><span>${when(pts[0])}</span><span>${pts.length} entries</span><span>${when(pts[last])}</span></div>
+      <div class="trend-x"><span>${when(pts[0])}</span><span></span><span>${when(pts[last])}</span></div>
     </figure>`;
   }
 
@@ -1061,25 +1060,6 @@ dialog:focus{outline:none}
     g.innerHTML = `<circle cx="${bb.x+bb.width/2}" cy="${bb.y+bb.height*0.45}" r="${r}"/><circle cx="${bb.x+bb.width/2}" cy="${bb.y+bb.height*0.45}" r="${r*0.32}" class="dot"/>`;
     own.appendChild(g);
   }
-  // what each group does, in plain words
-  const ROLE = {
-    chest:"Pushes your arms forward and across your body.",
-    shoulders:"Lift and rotate your arms in every direction.",
-    traps:"Shrug and steady your shoulders and neck.",
-    upperback:"Pull your shoulder blades back and together.",
-    lats:"Pull your arms down and back; the widest back muscle.",
-    lowerback:"Keeps your spine upright and braced.",
-    biceps:"Bend your elbow and turn your palm up.",
-    triceps:"Straighten your elbow.",
-    forearms:"Grip, and move your wrist and hand.",
-    abs:"Bend and twist your torso and brace your core.",
-    glutes:"Drive your hips forward and steady your pelvis.",
-    quads:"Straighten your knee.",
-    hamstrings:"Bend your knee and extend your hip.",
-    adductors:"Pull your legs together.",
-    calves:"Point your toes and push off the ground.",
-    tibialis:"Lift your toes and steady your ankle."
-  };
   // Rest days: what's still recovering, and what the last 7 days have and haven't hit.
   // Recovery windows are rules of thumb from the literature, not measurements: single-joint and upper-body work recovers
   // faster than multi-joint and lower-body work; abs, calves and forearms tolerate near-daily training; big lower-body
@@ -1132,11 +1112,10 @@ dialog:focus{outline:none}
     if(!marked){ box.hidden = true; return; }
     const pl = ad()===today() ? plan() : null;
     const next = pl && pl.group && pl.group!==REST ? `<p class="rec-next">Up next: <button class="link" data-act="train" data-g="${esc(pl.group)}">${esc(dayLabel(pl.group))}</button></p>` : "";
-    let html = `<div class="cov-title"><h3>Recovery and balance</h3><small>What needs rest and what\'s ready to train. Tap a muscle for details.</small>${next}</div>${figs("wk", (g,h)=>levelOf(g,h))}`;
-    html += `<div class="cov-key">${sw("lrc","Recovering")}${sw("lar","Almost ready")}${sw("lwk","Ready")}</div>`;
+    let html = `<div class="cov-title"><h3>Recovery and balance</h3>${next}</div>${figs("wk", (g,h)=>levelOf(g,h))}`;
     const g = covSel.wk;
     if(g && MUSCLES[g]){
-      html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><p class="cov-role">${ROLE[g]||""} Usually recovers in ${tierOf(g)[2]}.</p><ul class="rs">${Object.entries(MUSCLES[g].h).map(([h,label])=>{
+      html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><p class="cov-role">Usually recovers in ${tierOf(g)[2]}.</p><ul class="rs">${Object.entries(MUSCLES[g].h).map(([h,label])=>{
         const k = rv.stateOf(rv.head[g+"."+h], g);
         return `<li><div><i class="l${k}"></i>${esc(label)}</div><p>${REC_LABEL[k]}</p></li>`;
       }).join("")}</ul></div>`;
@@ -1155,24 +1134,23 @@ dialog:focus{outline:none}
     const ids = new Set(state.logs.filter(l=>mine(l) && !l.base && l.date===ad()).map(l=>l.exId));
     const cv = coverage([...ids].map(exById).filter(Boolean));
     const levelOf = (g,h) => lvl(h ? cv.head[g+"."+h] : cv.grp[g]);
-    let html = `<div class="cov-title"><h3>${ad()===today() ? "Muscles trained today" : `Muscles trained on ${esc(niceDate(ad()))}`}</h3><small>${ids.size ? "Tap a muscle to see what hit it" : "Tap a muscle to see what it is"}</small></div>${figs("wk", levelOf)}`;
+    let html = `<div class="cov-title"><h3>${ad()===today() ? "Muscles trained today" : `Muscles trained on ${esc(niceDate(ad()))}`}</h3></div>${figs("wk", levelOf)}`;
     const g0 = covSel.wk;
     if(!ids.size){
       html += g0 && MUSCLES[g0]
-        ? `<div class="cov-detail"><h4>${esc(MUSCLES[g0].n)}</h4><p class="cov-role">${ROLE[g0]||""}</p><ul>${Object.values(MUSCLES[g0].h).map(label=>`<li><div><i class="l0"></i>${esc(label)}</div></li>`).join("")}</ul></div>`
+        ? `<div class="cov-detail"><h4>${esc(MUSCLES[g0].n)}</h4><ul>${Object.values(MUSCLES[g0].h).map(label=>`<li><div><i class="l0"></i>${esc(label)}</div></li>`).join("")}</ul></div>`
         : "";
     }
     if(ids.size){
       html += `<div class="cov-key">${sw("l0","Not worked")}${sw("l1","Assisting")}${sw("l2","1 exercise")}${sw("l3","2")}${sw("l4","3+")}</div>`;
       const g = covSel.wk;
       if(g && MUSCLES[g]){
-        html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><p class="cov-role">${ROLE[g]||""}</p><ul>${Object.entries(MUSCLES[g].h).map(([h,label])=>{
+        html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><ul>${Object.entries(MUSCLES[g].h).map(([h,label])=>{
           const k = g+"."+h, items = cv.by[k]||[];
           const txt = items.length ? items.map(({ex,w})=>`<b>${esc(ex.name)}</b> ${w===1?"main":"assists"}`).join(", ") : "Not worked yet";
           return `<li><div><i class="l${lvl(cv.head[k])}"></i>${esc(label)}</div><p>${txt}</p></li>`;
         }).join("")}</ul></div>`;
       }
-      if(cv.unmapped.length) html += `<p class="cov-note">Not counted: ${cv.unmapped.map(esc).join(", ")}.</p>`;
     }
     box.innerHTML = html;
     nudgeFigs(box);
@@ -1231,7 +1209,7 @@ dialog:focus{outline:none}
     const g = covSel.set;
     if(g && MUSCLES[g]){
       html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><ul>${Object.entries(MUSCLES[g].h).map(([h,label])=>{ const [l,txt] = detail(g,h); return `<li><div><i class="l${l}"></i>${esc(label)}</div><p>${txt}</p></li>`; }).join("")}</ul></div>`;
-    } else html += `<p class="cov-note">Tap a muscle to see which ${covDay ? "exercises" : "days"} hit each head.</p>`;
+    }
     return `<div class="cov cov-set">${html}</div>${sum}`;
   }
 
@@ -1263,6 +1241,8 @@ dialog:focus{outline:none}
     const planned = filter===REST ? [] : dayIds(filter);
     const extraIds = [...new Set([...(((prof().extras)||{})[ad()]||[]), ...state.logs.filter(l=>mine(l) && !l.base && l.date===ad() && (filter===REST ? !l.day : l.day===filter)).map(l=>l.exId)])].filter(id=>!planned.includes(id) && (filter!==REST || isCardio(exById(id)||{})));
     const exs = planned.concat(extraIds).map(exById).filter(e=>e && visible(e));
+    const ord = ((prof().dayOrder)||{})[orderKey()];
+    if(ord){ const at = id => { const i = ord.indexOf(id); return i<0 ? 1e3 : i; }; exs.sort((a,b)=>at(a.id)-at(b.id)); }
     const exHtml = (ex, kind) => {
       const ls = logsFor(ex.id), first = ls[0];
       const dayLog = ls.find(l=>!l.base && l.date===ad());
@@ -1271,13 +1251,13 @@ dialog:focus{outline:none}
       const diff = cur && first && cur !== first ? cur.value - first.value : 0;
       const done = doneToday(ex.id);
       const gain = diff>0 ? `+${fmt(toDisp(diff,ex,filter))} ${unitText(ex,filter)} from start` : "";
-      const sub = done ? ["Done", gain].filter(Boolean).join(", ")
+      const sub = done ? gain
         : kind==="arch" ? ""
         : gain || (cur && cur.value===0 ? "Bodyweight" : "");
       const open = openId===ex.id;
-      const others = rot().filter(d=>d!==filter && dayIds(d).includes(ex.id));
       return `<section class="ex ${open?"open":""}${kind?" "+kind:""}" data-id="${ex.id}"${kind==="arch" ? ` data-name="${esc(ex.name.toLowerCase())}"` : ""}>
         <div class="ex-row">
+          ${kind || ro() ? "" : `<button class="handle" data-handle aria-label="Reorder ${esc(ex.name)}. Use arrow keys to move." title="Press and hold to reorder">⋮⋮</button>`}
           <button class="ex-name" data-act="toggle" aria-expanded="${open}">${esc(ex.name)}<small class="${diff>0||done?"up":""}">${sub}</small></button>
           <div class="val">
             <input type="number" inputmode="decimal" step="0.5" min="0" value="${cur?fmt(toDisp(cur.value,ex,filter)):""}" ${ro()?"readonly":""} aria-label="${esc(ex.name)} max" data-cur="${cur?fmt(toDisp(cur.value,ex,filter)):""}">
@@ -1287,9 +1267,7 @@ dialog:focus{outline:none}
           </div>
         </div>
         <div class="detail">
-          ${others.length ? `<div class="extags">Also on: ${others.map(esc).join(", ")}</div>` : ""}
           ${open ? trend(ex, ls, filter) : ""}
-          ${ls.length ? `<ul class="hist">${ls.slice(-8).reverse().map(l=>`<li><span>${l.base?"Starting max":niceDate(l.date)}</span><b>${fmtW(l.value, ex, filter)}</b></li>`).join("")}</ul>` : ""}
           <div class="links">
             <button class="link ic" data-act="edit">${canEditEx(ex) ? ic("edit")+"Edit" : ic("trophy")+"Set PR"}</button>
             ${extraIds.includes(ex.id) && !doneToday(ex.id) ? `<button class="link ic" data-act="unextra">${ic("trash")}Remove</button>` : ""}
@@ -1424,7 +1402,7 @@ dialog:focus{outline:none}
     if(!isCardio(ex)) prof().rests = rests().filter(d=>d!==ad()); // cardio on a rest day keeps it a rest day
     userPicked = true;
     persist(); render();
-    toast(prevBest!=null && value>prevBest ? `New max on ${ex.name}` : `${ex.name} done`);
+    if(prevBest!=null && value>prevBest) toast(`New max on ${ex.name}`);
   }
 
   document.addEventListener("input", e=>{
@@ -1748,12 +1726,13 @@ dialog:focus{outline:none}
     prof().dayEx = {...prof().dayEx, [filter]: l}; openId = null; persist(); render(); toast(`${ex.name} added to ${filter}`);
     const again = document.querySelector(`.ex:not(.arch)[data-id="${id}"] [data-handle]`); again && again.focus();
   }
+  // order on the workout page belongs to that date and day only; the split page sets the default order
+  const orderKey = () => ad() + "|" + filter;
   function moveInGroup(id, toIdx){
-    ensureList(filter);
-    const ids = dayIds(filter), from = ids.indexOf(id); if(from<0) return;
+    const ids = [...$("#list").querySelectorAll(".ex:not(.arch):not(.fin)")].map(el=>el.dataset.id), from = ids.indexOf(id); if(from<0) return;
     toIdx = Math.max(0, Math.min(ids.length-1, toIdx)); if(from===toIdx) return;
     ids.splice(from,1); ids.splice(toIdx,0,id);
-    storeOrder(filter, ids); persist();
+    prof().dayOrder = {...(prof().dayOrder||{}), [orderKey()]: ids}; persist();
   }
 
   // Reordering needs a deliberate press-and-hold on the handle, so a tap or a scroll never moves anything.
@@ -1920,7 +1899,7 @@ dialog:focus{outline:none}
     } else {
       const all = Object.keys(MUSCLES).concat(["cardio"]).filter(k=>by[k]);
       const mine = ["cardio", ...want.filter(k=>k!=="cardio")].filter(k=>by[k]), rest = all.filter(k=>!mine.includes(k));
-      const tile = k => `<button class="libtile" data-cat="${k}"><span class="tileart">${tileArt(k)}</span><span>${esc(libName(k))}<small>${by[k].length} exercise${by[k].length===1?"":"s"}</small></span></button>`;
+      const tile = k => `<button class="libtile" data-cat="${k}"><span class="tileart">${tileArt(k)}</span><span>${esc(libName(k))}</span></button>`;
       html = mine.length ? `<div class="libtiles">${mine.map(tile).join("")}</div>${rest.length ? `<h3 class="libsub">Other muscle groups</h3><div class="libtiles">${rest.map(tile).join("")}</div>` : ""}` : `<div class="libtiles">${rest.map(tile).join("")}</div>`;
     }
     $("#libList").innerHTML = html;
@@ -1938,10 +1917,10 @@ dialog:focus{outline:none}
       if(libDay===REST && isCardio(ex)) userPicked = true;
       else if(libDay===REST){ prof().rests = rests().filter(d=>d!==ad()); const sess = sessions().find(x=>x.date===ad() && !x.cardioOnly); const p = plan(); filter = sess ? sess.group : (p && p.group && p.group!==REST ? p.group : rot()[0]); userPicked = true; }
       const x = {...(prof().extras||{})}; x[ad()] = [...new Set([...(x[ad()]||[]), ex.id])]; prof().extras = x;
-      $("#libSheet").close(); persist(); render(); toast(`${ex.name} added for ${ad()===today() ? "today" : niceDate(ad())}`);
+      $("#libSheet").close(); persist(); render();
     } else {
       const l = ensureList(libDay); if(!l.includes(ex.id)) prof().dayEx = {...prof().dayEx, [libDay]: [...l, ex.id]};
-      $("#libSheet").close(); persist(); renderSplitBox(); render(); toast(`${ex.name} added to ${libDay}`);
+      $("#libSheet").close(); persist(); renderSplitBox(); render();
     }
   });
   $("#exForm").addEventListener("submit", ev=>{
