@@ -229,24 +229,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* plan card: Moss when there's work to do */
 .plan{background:var(--open-bg);color:var(--open-fg);border-radius:var(--r5);padding:20px;margin-bottom:var(--s4);display:flex;flex-direction:column;gap:8px}
-.plan.rest{background:var(--paper);color:var(--bark);border:1px solid var(--rule)}
+.plan.rest{background:none;color:var(--bark);border:0;padding:4px 0 0}
 .plan.back{background:color-mix(in srgb,var(--sun) 12%,var(--paper));color:var(--bark);border:1px solid color-mix(in srgb,var(--sun) 35%,transparent)}
 .plan > span:first-child{display:block;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
 .plan b{display:block;margin:0;font:400 26px/1.15 var(--display);letter-spacing:-.01em}
 .plan span{font-size:14px;opacity:.9}
 .plan .link{color:inherit;min-height:0}
-.plan[data-act="pickday"]{cursor:pointer;transition:transform .15s ease}
-.plan[data-act="pickday"]:active{transform:scale(.985)}
-.plan b{display:flex;align-items:center;gap:6px}
-.plan .pchev{flex:none;opacity:.6;margin-top:3px}
-.picklist{display:flex;flex-direction:column;margin:0 -4px}
-.pickrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 4px;border:0;border-top:1px solid var(--rule);background:none;color:var(--bark);text-align:left;cursor:pointer;font:inherit}
-.pickrow:first-child{border-top:0}
-.pickrow > span:first-child{flex:1;min-width:0}
-.pickrow b{display:block;font:600 16px/1.3 var(--body)}
-.pickrow small{display:block;font-size:13px;color:var(--bark-soft);margin-top:2px}
-.pick-tag{flex:none;font:600 12px var(--body);color:var(--moss-ink);background:color-mix(in srgb,var(--moss) 16%,transparent);border-radius:999px;padding:4px 10px}
-.pick-on{flex:none;color:var(--moss-ink);display:grid;place-items:center}
 
 /* date stepper */
 .datebar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
@@ -590,7 +578,6 @@ dialog:focus{outline:none}
 
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
-<dialog id="dayPick" class="sheet" aria-labelledby="dayPickTitle"><h2 id="dayPickTitle">Today's workout</h2><div id="dayPickList" class="picklist"></div></dialog>
 <dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><div class="libtop"><h2 id="libTitle">Add exercise</h2><button type="button" class="libclose" data-libclose aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
 <dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><p class="hint2" id="spFor"></p><label>Days <span style="font-weight:400">(tap a day to choose its muscles)</span></label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset to default</button><button type="submit" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
@@ -847,15 +834,7 @@ dialog:focus{outline:none}
       : isRestDay ? esc(isRest(ad()) ? "Marked as rest day." : (p && p.rest ? p.note : "Rest day."))
       : esc(n ? `${n} exercise${n===1?"":"s"}` : "No exercises yet");
     const cls = tone || (isRestDay ? "rest" : "");
-    $("#plan").innerHTML = `<div class="plan ${cls}" data-act="pickday" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${esc(label)}: ${esc(isRestDay ? "Rest" : dayLabel(filter))}. Change day"><span>${esc(label)}</span><b>${isRestDay ? "Rest" : esc(dayLabel(filter))}<svg class="pchev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></b>${sub ? `<span>${sub}</span>` : ""}</div>`;
-  }
-  function openDayPick(){
-    const p = ad()===today() ? plan() : null, nextG = p && p.group;
-    const row = (g, name, sub, extra) => `<button class="pickrow" data-pick="${esc(g)}" aria-pressed="${g===filter}"><span><b>${esc(name)}</b><small>${esc(sub)}</small></span>${extra}${g===filter ? `<span class="pick-on">${ic("check")}</span>` : ""}</button>`;
-    const days = dayNames().map(g=>{ const n = dayIds(g).length; return row(g, dayLabel(g), `${n} exercise${n===1?"":"s"}`, !em && g===nextG ? `<span class="pick-tag">Up next</span>` : ""); }).join("");
-    $("#dayPickTitle").textContent = ad()===today() ? "Today's workout" : `Workout for ${niceDate(ad())}`;
-    $("#dayPickList").innerHTML = days + row(REST, "Rest day", em || ro() ? "No workout" : "Marks the day as rest", "");
-    $("#dayPick").showModal();
+    $("#plan").innerHTML = `<div class="plan ${cls}"><span>${esc(label)}</span><b>${isRestDay ? "Rest" : esc(dayLabel(filter))}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
   }
   function markRest(){
     const lift = l => mine(l) && !l.base && l.date===ad() && !isCardio(exById(l.exId)||{});
@@ -1259,7 +1238,9 @@ dialog:focus{outline:none}
     else if(ad() === today()) renderPlan(p, "Today");
     else { const n = filter===REST ? 0 : dayIds(filter).length;
       renderPlan(null, "Backdating", `${filter===REST ? "Rest day." : `${n} exercise${n===1?"":"s"}.`} <button class="link" data-act="gotoday">Back to today</button>`, "back"); }
-    $("#chips").innerHTML = ""; $("#chips").hidden = true;
+    $("#chips").hidden = false;
+    $("#chips").innerHTML = gsShown.map(g=>`<button class="chip" aria-pressed="${g===filter}" data-g="${esc(g)}">${esc(dayLabel(g))}</button>`).join("")
+      + `<button class="chip restchip" aria-pressed="${filter===REST}" data-g="${REST}">Rest</button>`;
     $("#addBtn").hidden = ro();
     renderCoverage();
     let restHtml = "";
@@ -1491,7 +1472,7 @@ dialog:focus{outline:none}
     const nav = e.target.closest("[data-cal]"); if(nav && !nav.disabled){ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +nav.dataset.cal, 1); render(); return; }
     const day = e.target.closest(".day[data-date]"); if(day && !day.disabled){ selDate = day.dataset.date; render(); return; }
     const mus = e.target.closest("#cov [data-mus]"); if(mus){ covSel.wk = covSel.wk===mus.dataset.mus ? null : mus.dataset.mus; tapped(); renderCoverage(); return; }
-    const chip = e.target.closest(".chip[data-g]"); if(chip){ filter = chip.dataset.g; userPicked = true; openId=null; render(); return; }
+    const chip = e.target.closest(".chip[data-g]"); if(chip){ if(chip.dataset.g===REST && filter===REST && isRest(ad())) return; pickDay(chip.dataset.g); return; }
     const a = e.target.closest("[data-act]"); if(!a) return;
     const WRITE = ["unit","save","tick","rest","unrest","editday","deleteday","logday","edit","remove","addto","libdel","unextra","saveEdit"];
     if(WRITE.includes(a.dataset.act) && ro()){ toast(`${prof().name}'s profile is view only`); return; }
@@ -1508,7 +1489,6 @@ dialog:focus{outline:none}
       case "edit": openDialog(ex); break;
       case "gotoday": setDate(today()); break;
       case "train": pickDay(a.dataset.g); break;
-      case "pickday": openDayPick(); break;
       case "rest": markRest(); break;
       case "unrest": prof().rests = rests().filter(d=>d!==ad()); userPicked = false; persist(); render(); break;
       case "editday": startEdit(selDate); break;
@@ -1722,8 +1702,6 @@ dialog:focus{outline:none}
   const shift = n => { const d = new Date((em ? em.moveTo : ad())+"T00:00"); d.setDate(d.getDate()+n); setDate(iso(d)); };
   $("#prevDay").onclick = () => shift(-1);
   $("#nextDay").onclick = () => shift(1);
-  $("#dayPickList").addEventListener("click", e=>{ const b = e.target.closest("[data-pick]"); if(!b) return; $("#dayPick").close(); pickDay(b.dataset.pick); });
-  $("#plan").addEventListener("keydown", e=>{ const c = e.target.closest('[data-act="pickday"]'); if(c && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); openDayPick(); } });
   $("#wDate").addEventListener("click", e=>{ try{ e.target.showPicker && e.target.showPicker(); }catch(_){} });
 
   // the exercises shown on a day, in display order
