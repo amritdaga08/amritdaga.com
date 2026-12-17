@@ -34,7 +34,8 @@
   ];
   var SPLIT=["Upper A","Lower A","Upper B","Lower B"];
   function seed(){
-    var exercises=EX.map(function(e){return {id:e[0],name:e[1],tags:e[2].slice(),unit:e[3]}});
+    var FORM={"incline chest press": {"c": ["Bench at about 30°, shoulder blades pulled back and down.", "Lower to your upper chest with elbows about 45° from your body.", "Press up and slightly back over your shoulders."], "x": "Flaring elbows out to 90°, which loads the front of the shoulder."}, "lat pulldown": {"c": ["Grip a little wider than your shoulders, chest up, slight lean back.", "Pull the bar to your upper chest, driving elbows down and back.", "Let the bar rise all the way until your arms are straight."], "x": "Leaning far back and swinging the weight down."}, "seated cable row": {"c": ["Sit tall with a slight knee bend, chest up.", "Row the handle to your lower ribs, squeezing your shoulder blades together.", "Return slowly until your arms are straight and shoulders reach forward."], "x": "Rocking your torso back and forth for momentum."}, "cable lateral raise": {"c": ["Stand side-on to the cable, handle crossing in front of you.", "Raise your arm out to the side to shoulder height, leading with the elbow.", "Lower slowly, keeping tension at the bottom."], "x": "Shrugging the shoulder up towards your ear."}, "triceps pushdown": {"c": ["Stand tall, elbows tucked at your sides.", "Push the bar down to full lockout.", "Return until your forearms are just above parallel."], "x": "Leaning over the bar and using body weight."}, "cable biceps curl": {"c": ["Stand tall, elbows by your sides.", "Curl the handle up without the elbows moving forward.", "Lower all the way to straight arms."], "x": "Swinging your back to get the weight up."}, "leg press": {"c": ["Feet about shoulder width, mid-platform.", "Lower until your knees are around 90° without your lower back lifting.", "Press through your whole foot without locking your knees."], "x": "Letting your knees cave inwards."}, "hamstring curl": {"c": ["Pad just above your heels, knees in line with the machine pivot.", "Curl your heels towards your glutes.", "Lower slowly to nearly straight legs."], "x": "Lifting your hips off the pad."}, "hip thrust": {"c": ["Upper back on the bench edge, bar or pad over your hips.", "Drive your hips up until your body is flat from knees to shoulders.", "Tuck your chin and squeeze your glutes at the top."], "x": "Arching your lower back to get higher."}, "hip adduction": {"c": ["Sit tall, pads against the inside of your knees.", "Squeeze your knees together under control.", "Open slowly to a comfortable stretch."], "x": "Letting the weight snap your legs open."}, "calf raise": {"c": ["Balls of your feet on the edge, knees straight.", "Lower your heels into a full stretch.", "Rise as high as you can and pause."], "x": "Bending your knees to push the weight."}, "shoulder press": {"c": ["Back flat against the pad, grips just outside your shoulders.", "Press overhead until your arms are nearly straight.", "Lower until your hands reach about chin height."], "x": "Arching your lower back off the pad."}, "assisted pull-up": {"c": ["Grip slightly wider than your shoulders, knees on the pad.", "Pull your chest towards the bar, elbows driving down.", "Lower all the way to straight arms under control."], "x": "Cutting the range short at the bottom."}, "pec deck fly": {"c": ["Seat height so the handles line up with mid-chest.", "Bring the handles together in an arc, elbows slightly bent.", "Open back slowly until you feel the chest stretch."], "x": "Letting your shoulders roll forward as the handles meet."}, "rear delt fly": {"c": ["Chest against the pad, arms straight out in front.", "Sweep your arms out and back to shoulder height.", "Lead with your elbows and keep your shoulders down."], "x": "Squeezing your shoulder blades hard, which turns it into a back move."}, "cable hammer curl": {"c": ["Rope or neutral handles, thumbs facing up.", "Curl up keeping elbows fixed at your sides.", "Lower under control to straight arms."], "x": "Turning it into a shoulder raise at the top."}, "smith squat": {"c": ["Bar across your upper back, feet slightly ahead of it.", "Sit down to at least parallel, chest up.", "Drive up through your whole foot."], "x": "Letting your hips rise faster than your shoulders."}, "rdl": {"c": ["Soft knees, bar close to your legs.", "Push your hips back, sliding the bar down your thighs.", "Stop when your hamstrings are fully stretched, then drive your hips forward."], "x": "Rounding your back to reach lower."}, "hip abduction": {"c": ["Sit tall, pads against the outside of your knees.", "Push your knees out as wide as you can control.", "Return slowly without letting the weights touch down."], "x": "Leaning back and swinging the legs."}, "back extensions": {"c": ["Pad at your hip crease, body straight.", "Lower by hinging at the hips with a flat back.", "Rise until your body is straight again, squeezing your glutes."], "x": "Hyperextending past straight at the top."}};
+    var exercises=EX.map(function(e){var f=FORM[e[1].toLowerCase()];return f?{id:e[0],name:e[1],tags:e[2].slice(),unit:e[3],form:f}:{id:e[0],name:e[1],tags:e[2].slice(),unit:e[3]}});
     function logsFor(p, ago, scale, extra){
       var logs=[], t=1;
       ago.forEach(function(a,k){
@@ -201,6 +202,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .sprow{display:flex;align-items:center;gap:var(--s1)}
 .sprow .pfrow{flex:1;min-width:0}
 .spedit{margin-top:var(--s4)}
+.formfig{pointer-events:none;max-width:200px;margin:0 auto 8px}
+.formworks{margin:0 0 16px;font-size:14px;color:var(--bark);text-align:center}
+.formworks b{font-weight:600}
+.formworks span{color:var(--bark-soft)}
+.formcues{margin:0 0 12px;padding:0 0 0 20px;display:grid;gap:10px;font-size:15px;line-height:1.45;color:var(--bark)}
+.formcues li::marker{font-weight:600;color:var(--moss-ink)}
+.formavoid{margin:0 0 20px;padding:12px 14px;border-radius:var(--r3);background:color-mix(in srgb,var(--fire) 10%,transparent);font-size:14px;line-height:1.45;color:var(--bark)}
+.formavoid b{color:var(--fire);font-weight:600;margin-right:4px}
+.formvid{width:100%;text-decoration:none}
 .pairtoggle{display:flex;align-items:center;gap:12px;margin-top:var(--s4);padding:12px 16px;border:1px solid var(--rule);border-radius:var(--r4);cursor:pointer}
 .pairtoggle > span{flex:1;min-width:0}
 .pairtoggle b{display:block;font:600 15px var(--body)}
@@ -397,7 +407,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 .splitbox input[type=checkbox]{width:22px;height:22px;accent-color:var(--open-bg)}
 .mine{font:600 11px var(--body);color:var(--bark-soft);border:1px solid var(--rule);border-radius:999px;padding:1px 8px;vertical-align:2px;margin-left:4px}
 .ronote{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--rain) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--rain) 35%,transparent);border-radius:var(--r4);padding:12px 16px;margin-bottom:12px;font-size:14px;color:var(--bark)}
-body.ro .tick,body.ro .save,body.ro .restchip,body.ro .add,body.ro .handle,body.ro .links,body.ro [data-act=editday],body.ro [data-act=deleteday],body.ro [data-act=logday],body.ro [data-act=rest],body.ro [data-act=unrest]{display:none !important}
+body.ro .tick,body.ro .save,body.ro .restchip,body.ro .add,body.ro .handle,body.ro .links [data-act=edit],body.ro .links [data-act=unextra],body.ro [data-act=editday],body.ro [data-act=deleteday],body.ro [data-act=logday],body.ro [data-act=rest],body.ro [data-act=unrest]{display:none !important}
 body.ro .val input{pointer-events:none;background:transparent}
 body.nodir [data-act=libdel]{display:none !important}
 .archnone{padding:16px;text-align:center;color:var(--bark-soft);font-size:14px}
@@ -590,6 +600,7 @@ dialog:focus{outline:none}
 
 <dialog id="pfSheet" class="sheet" tabindex="-1" aria-labelledby="pfTitle"><h2 id="pfTitle">Who's training?</h2><div id="pfList"></div></dialog>
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
+<dialog id="formSheet" class="sheet" aria-labelledby="formTitle"><h2 id="formTitle"></h2><div id="formBody"></div></dialog>
 <dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><div class="libtop"><h2 id="libTitle">Add exercise</h2><button type="button" class="libclose" data-libclose aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
 <dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><p class="hint2" id="spFor"></p><label>Days</label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset to default</button><button type="submit" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div></form></dialog>
 <dialog id="setSheet" class="sheet" tabindex="-1" aria-labelledby="setTitle"><h2 id="setTitle">Settings</h2><div class="splitbox" id="splitBox"></div></dialog>
@@ -852,6 +863,19 @@ dialog:focus{outline:none}
       : esc(n ? `${n} exercise${n===1?"":"s"}` : "No exercises yet");
     $("#status").className = "status" + (ad()===today() && !em ? (filter===REST ? " is-today is-rest" : " is-today") : "");
     $("#plan").innerHTML = `<div class="plan">${label && label!=="Today" ? `<span>${esc(label)}</span>` : ""}<b>${isRestDay ? "Rest" : esc(dayLabel(filter))}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
+  }
+  function openForm(ex){
+    const f = ex.form; if(!f) return;
+    const ms = musclesOf(ex), lv = {};
+    ms.forEach(({g,h,w})=>{ const k = g+"."+h; lv[k] = Math.max(lv[k]||0, w===1 ? 3 : 1); });
+    const main = [...new Set(ms.filter(x=>x.w===1).map(x=>MUSCLES[x.g].n))], help = [...new Set(ms.filter(x=>x.w<1).map(x=>MUSCLES[x.g].n))].filter(n=>!main.includes(n));
+    $("#formTitle").textContent = ex.name;
+    $("#formBody").innerHTML = (ms.length ? `<div class="formfig" aria-hidden="true">${figs("fm", (g,h)=>lv[g+"."+h]||0)}</div>
+      <p class="formworks"><b>Works</b> ${esc(main.join(", "))}${help.length ? ` <span>· helped by ${esc(help.join(", "))}</span>` : ""}</p>` : "")
+      + `<ol class="formcues">${f.c.map(c=>`<li>${esc(c)}</li>`).join("")}</ol>`
+      + (f.x ? `<p class="formavoid"><b>Avoid</b> ${esc(f.x)}</p>` : "")
+      + `<a class="btn ghost formvid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + " proper form")}" target="_blank" rel="noopener">${ic("play")}Watch a demo</a>`;
+    $("#formSheet").showModal();
   }
   function markRest(){
     const lift = l => mine(l) && !l.base && l.date===ad() && !isCardio(exById(l.exId)||{});
@@ -1275,6 +1299,7 @@ dialog:focus{outline:none}
           ${open ? trend(ex, ls, filter) : ""}
           <div class="links">
             <button class="link ic" data-act="edit">${canEditEx(ex) ? ic("edit")+"Edit" : ic("trophy")+"Set PR"}</button>
+            ${ex.form ? `<button class="link ic" data-act="form">${ic("info")}Form</button>` : ""}
             ${extraIds.includes(ex.id) && !doneToday(ex.id) ? `<button class="link ic" data-act="unextra">${ic("trash")}Remove</button>` : ""}
           </div>
         </div>
@@ -1385,7 +1410,7 @@ dialog:focus{outline:none}
     view==="workout" ? renderWorkout() : renderHistory();
   }
 
-  const IC = {"check": "M5 12.5l4.5 4.5L19 7.5", "x": "M6 6l12 12M18 6L6 18", "reset": "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", "undo": "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", "moon": "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z", "lift": "M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "trash": "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3", "trophy": "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3", "plus": "M12 5v14M5 12h14"};
+  const IC = {"check": "M5 12.5l4.5 4.5L19 7.5", "info": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01", "play": "M8 5.5v13l11-6.5z", "x": "M6 6l12 12M18 6L6 18", "reset": "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", "undo": "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", "moon": "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z", "lift": "M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "trash": "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3", "trophy": "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3", "plus": "M12 5v14M5 12h14"};
   const ic = k => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
   // every question names both outcomes, so neither button is a guess
   function ask(msg, yes, title, no){
@@ -1485,6 +1510,7 @@ dialog:focus{outline:none}
       case "edit": openDialog(ex); break;
       case "gotoday": setDate(today()); break;
       case "train": pickDay(a.dataset.g); break;
+      case "form": if(ex) openForm(ex); break;
       case "rest": markRest(); break;
       case "unrest": prof().rests = rests().filter(d=>d!==ad()); userPicked = false; persist(); render(); break;
       case "editday": startEdit(selDate); break;
