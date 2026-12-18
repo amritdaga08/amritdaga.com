@@ -1529,15 +1529,15 @@ dialog:focus{outline:none}
     lifts.filter(l => inR(l.date)).forEach(l => { const ex = exById(l.exId); new Set(musclesOf(ex).filter(x => x.w === 1).map(x => x.g)).forEach(g => cnt[g] = (cnt[g]||0) + 1); });
     const planned = new Set(Object.values(p.dayEx || {}).flat().map(exById).filter(Boolean).flatMap(ex => musclesOf(ex).filter(x => x.w === 1).map(x => x.g)));
     const mus = [...new Set([...Object.keys(cnt), ...planned])].filter(g => MUSCLES[g]).map(g => [g, cnt[g] || 0]).sort((a,b) => b[1] - a[1]).slice(0, 13);
-    // stuck: your current best hasn't moved for 3+ weeks while you kept logging it
-    const stuck = [];
-    Object.entries(by).forEach(([id, ls]) => {
-      const all = lifts.filter(l => l.exId === id && l.date <= R.to).sort((a,b) => a.date.localeCompare(b.date));
-      const top = Math.max(...all.map(l => l.value)), reach = all.find(l => l.value >= top).date;
-      const wks = Math.floor(dDiff(reach, R.to) / 7);
-      if(wks >= 3 && all.filter(l => l.date > reach).length >= 2) stuck.push({ex: exById(id), v: top, wks, d: reach});
+    // personal bests: every log in the period that beat that lift's previous best
+    const prs = [];
+    const byAll = {}; lifts.filter(l => l.date <= R.to).forEach(l => (byAll[l.exId] ||= []).push(l));
+    Object.entries(byAll).forEach(([id, ls]) => {
+      ls.sort((a,b) => a.date.localeCompare(b.date) || a.t - b.t);
+      let bestV = ls[0].value;
+      ls.slice(1).forEach(l => { if(l.value > bestV){ if(inR(l.date)) prs.push({ex: exById(id), v: l.value, d: l.date}); bestV = l.value; } });
     });
-    stuck.sort((a,b) => b.wks - a.wks);
+    prs.sort((a,b) => b.d.localeCompare(a.d));
     // gym dates: the other profile you most often trained on the same day as
     let mate = null;
     (state.profiles || []).filter(x => x.id !== p.id).forEach(x => {
@@ -1545,7 +1545,7 @@ dialog:focus{outline:none}
       const n = days.filter(d => ds.has(d)).length;
       if(n && (!mate || n > mate.n)) mate = {name: x.name, n};
     });
-    return {R, key, p, days, rest, run: best, ups, upN, total, type, mus, stuck: stuck.slice(0, 2), mate};
+    return {R, key, p, days, rest, run: best, ups, upN, total, type, mus, prs, mate};
   }
   // dot grids
   const W_OFF = "rgba(239,230,216,.13)";
@@ -1604,15 +1604,13 @@ dialog:focus{outline:none}
     if(s.mus.length >= 3){
       const mx = s.mus[0][1] || 1, ms = 23.5, nm = g => MUSCLES[g].n, lowCut = Math.max(1, Math.round(mx * .2));
       const low = s.mus.filter(m => m[1] <= lowCut).slice(-2).map(m => nm(m[0]));
-      let h = ""; s.mus.forEach(([g,v],c) => { const n = v ? Math.max(1, Math.round(v / mx * 11)) : 0; for(let r = 0; r < 11; r++) h += `<circle class="dot md" data-c="${c}" data-r="${10-r}" data-on="${(10-r) < n ? 1 : 0}" data-low="${v <= lowCut ? 1 : 0}" cx="${c*ms+30}" cy="${r*13+6}" r="4.6" fill="${W_OFF}"/>`; h += `<text x="${c*ms+30}" y="157" fill="#BCAB95" font-size="10" font-family="Instrument Sans" text-anchor="end" transform="rotate(-55 ${c*ms+30} 157)">${esc(nm(g))}</text>`; });
+      let h = ""; s.mus.forEach(([g,v],c) => { const n = v ? Math.max(1, Math.round(v / mx * 11)) : 0; for(let r = 0; r < 11; r++) h += `<circle class="dot md" data-c="${c}" data-r="${10-r}" data-on="${(10-r) < n ? 1 : 0}" data-low="${v <= lowCut ? 1 : 0}" cx="${c*ms+38}" cy="${r*13+6}" r="4.6" fill="${W_OFF}"/>`; h += `<text x="${c*ms+38}" y="157" fill="#BCAB95" font-size="10" font-family="Instrument Sans" text-anchor="end" transform="rotate(-55 ${c*ms+38} 157)">${esc(nm(g))}</text>`; });
       const many = n => /s$/.test(n), lead = nm(s.mus[0][0]);
-      const head = `${esc(lead)} lead${many(lead) ? "" : "s"}.<br>` + (low.length ? `${esc(low[0])}${low[1] ? " and " + esc(low[1].toLowerCase()) : ""} trail${low.length > 1 || many(low[0]) ? "" : "s"}.` : "Nothing left behind.");
+      const head = `${esc(lead)} lead${many(lead) ? "" : "s"}.<br>` + (low.length ? `Room to grow: ${esc(low.map(n => n.toLowerCase()).join(" and "))}.` : "Everything’s pulling its weight.");
       C.push(`${au("#F5A65B","left:-60px;top:15%",["#F59A92","right:-70px;bottom:30px"])}<div class="win">
         <p class="wlab up d1">Balance</p><p class="wttl up d1">${head}</p>
-        <div class="lg up d2" style="margin-top:20px;padding:16px 14px 12px"><svg viewBox="0 0 ${s.mus.length*ms+20} 205" width="100%" aria-hidden="true">${h}</svg></div>
-        <div class="lg up d4" style="margin-top:auto;padding:14px 16px">${s.stuck.length
-          ? `<p class="wlab" style="margin:0 0 8px">Not moving lately</p>${s.stuck.map(x => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-top:4px"><span>${esc(x.ex.name)}</span><span style="flex:none">${esc(fmtW(x.v, x.ex, s.R.to))} · ${x.wks} wks</span></div>`).join("")}`
-          : `<p class="wlab" style="margin:0 0 4px">Not moving lately</p><p style="font-size:15px;margin:0">Nothing. Every lift moved in the last 3 weeks.</p>`}</div></div>`);
+        <div class="lg up d2" style="margin-top:20px;padding:16px 14px 12px"><svg viewBox="0 0 ${s.mus.length*ms+30} 205" width="100%" aria-hidden="true">${h}</svg></div>
+        ${s.prs.length ? `<div class="lg up d4" style="margin-top:auto;padding:14px 16px"><div class="whd" style="margin-bottom:6px"><span>New personal bests</span><span class="wnum" style="font-size:22px">${s.prs.length}</span></div>${s.prs.slice(0,2).map(x => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-top:4px"><span>${esc(x.ex.name)} · ${esc(fmtW(x.v, x.ex, x.d))}</span><span class="wlab" style="flex:none">${shortD(x.d)}</span></div>`).join("")}</div>` : ""}</div></div>`);
     }
     const tiles = [["Training days", s.days.length, s.run > 1 ? `${s.run}-day run` : `${s.rest.size} rest days`]];
     if(g) tiles.push(["Most improved", gainTxt(g), `${g.ex.name} · ${fmtW(g.last, g.ex, s.R.to)}`]);
