@@ -887,7 +887,7 @@ dialog:focus{outline:none}
     $("#logTitle").textContent = ex.name;
     $("#logList").innerHTML = ls.length ? ls.map(l=>`<li data-log="${esc(l.id)}">
         <span class="logdate">${l.base ? "Starting max" : esc(niceDate(l.date))}</span>
-        <label class="logval"><input type="number" inputmode="decimal" step="any" min="0" value="${toDisp(l.value, ex, filter)}" aria-label="${l.base ? "Starting max" : esc(longDate(l.date))}" ${can ? "" : "disabled"}><span>${esc(unit)}</span></label>
+        <label class="logval"><input type="number" inputmode="decimal" step="any" min="0" value="${fmt(toDisp(l.value, ex, filter))}" aria-label="${l.base ? "Starting max" : esc(longDate(l.date))}" ${can ? "" : "disabled"}><span>${esc(unit)}</span></label>
         ${can ? `<button class="logdel" data-logdel aria-label="Delete this log">${ic("trash")}</button>` : ""}
       </li>`).join("") : `<li class="logempty">No logs yet</li>`;
   }
@@ -897,7 +897,8 @@ dialog:focus{outline:none}
     const inp = e.target.closest(".logval input"); if(!inp || ro() || !logEx) return;
     const id = inp.closest("[data-log]").dataset.log, v = parseFloat(inp.value);
     const l = state.logs.find(x=>x.id===id); if(!l) return;
-    if(!(v>=0)){ inp.value = toDisp(l.value, logEx, filter); return; }
+    if(!(v>=0)){ inp.value = fmt(toDisp(l.value, logEx, filter)); return; }
+    if(Number(fmt(toDisp(l.value, logEx, filter))) === v) return; // unchanged as shown: keep the precise stored value
     l.value = fromDisp(v, logEx, filter); persist(); render(); renderLogs();
   });
   $("#logList").addEventListener("click", e=>{
