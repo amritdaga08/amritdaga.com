@@ -1380,7 +1380,13 @@ dialog:focus{outline:none}
   }
 
   const COLORS = ["var(--t1)","var(--t2)","var(--t3)","var(--t4)","var(--t5)","var(--t6)"]; // Moss, Winter, Autumn, Summer, Soft Bark, Bark
-  const colorOf = g => COLORS[Math.max(0, rot().indexOf(g) >= 0 ? rot().indexOf(g) : dayNames().indexOf(g)) % COLORS.length];
+  const ALL_DAYS = [...new Set(Object.values(SPLITS).flat())];
+  const colorOf = g => {
+    const r = rot(); let i = r.indexOf(g);
+    if(i < 0){ const others = ALL_DAYS.filter(x=>!r.includes(x)), j = others.indexOf(g);
+      i = j >= 0 ? r.length + j : [...String(g)].reduce((h,c)=>(h*31 + c.charCodeAt(0)) >>> 0, 7); }
+    return COLORS[i % COLORS.length];
+  };
   const shortOf = g => g.includes("&") ? g.split("&").map(w=>w.trim()[0]).join("&") : g.split(" ")[0].slice(0,6);
   let calMonth = null, selDate = null;
 
@@ -1415,7 +1421,7 @@ dialog:focus{outline:none}
     else if(isRest(selDate)) detail = `<div class="sess"><h3>Rest</h3><div class="when">${longDate(selDate)}, marked as rest</div><div class="btns"><button class="btn" data-act="editday">${ic("edit")}Edit</button><button class="btn ghost danger" data-act="deleteday">${ic("trash")}Delete</button></div></div>`;
     else if(selDate===t) detail = `<div class="sess"><h3>Today</h3><div class="when">Nothing logged yet.</div>${btn("Log today's workout")}</div>`;
     else detail = `<div class="sess"><h3>Rest</h3><div class="when">${longDate(selDate)}</div>${btn("Log a workout for this day")}</div>`;
-    const allGroups = rot(); // only the days of the split being followed
+    const allGroups = rot(); // the split being followed (other days appear only if trained this month)
     const mPrefix = `${y}-${String(m+1).padStart(2,"0")}`;
     const count = pred => { const c = {}; ss.filter(pred).forEach(x=>c[x.group]=(c[x.group]||0)+1); return c; };
     const mc = count(x=>x.date.startsWith(mPrefix));
@@ -1427,7 +1433,8 @@ dialog:focus{outline:none}
       }
     }
     const plural = n => n===1?"day":"days";
-    const rows = allGroups.map(g=>`<li><span><i style="background:${colorOf(g)}"></i>${esc(g)}</span><b>${mc[g]||0} <small>${plural(mc[g]||0)}</small></b></li>`).join("")
+    const shown = allGroups.concat(Object.keys(mc).filter(g=>!allGroups.includes(g) && g!=="Cardio"));
+    const rows = shown.map(g=>`<li><span><i style="background:${colorOf(g)}"></i>${esc(g)}</span><b>${mc[g]||0} <small>${plural(mc[g]||0)}</small></b></li>`).join("")
       + `<li><span><i style="background:var(--line)"></i>Rest</span><b>${mRest} <small>${plural(mRest)}</small></b></li>`;
     const summary = `<div class="summary"><h3>${calMonth.toLocaleDateString(undefined,{month:"long"})} summary</h3><ul>${rows}</ul></div>`;
     $("#historyView").innerHTML = `<div class="cal">
