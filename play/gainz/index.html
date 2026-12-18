@@ -1483,9 +1483,9 @@ dialog:focus{outline:none}
     const shown = allGroups.concat(Object.keys(mc).filter(g=>!allGroups.includes(g) && g!=="Cardio").sort((a,b)=>(ALL_DAYS.indexOf(a)+1||99)-(ALL_DAYS.indexOf(b)+1||99)));
     const rows = shown.map(g=>`<li><span><i style="background:${colorOf(g)}"></i>${esc(g)}</span><b>${mc[g]||0} <small>${plural(mc[g]||0)}</small></b></li>`).join("")
       + `<li><span><i style="background:var(--line)"></i>Rest</span><b>${mRest} <small>${plural(mRest)}</small></b></li>`;
-    const mKey = mPrefix, yKey = String(y), mW = wrapStats(mKey), yW = m === 11 ? wrapStats(yKey) : null;
+    const mKey = mPrefix, yKey = String(y), mW = wrapStats(mKey), yW = m === 11 ? wrapStats(yKey) : null, pyW = m === 0 ? wrapStats(String(y - 1)) : null;
     const summary = `<div class="summary"><h3>${calMonth.toLocaleDateString(undefined,{month:"long"})} summary</h3><ul>${rows}</ul></div>${yW ? `<div style="margin-top:14px">${wrapBanner(yKey, yW)}</div>` : ""}`;
-    $("#historyView").innerHTML = `${mW ? wrapBanner(mKey, mW) : ""}<div class="cal">
+    $("#historyView").innerHTML = `${pyW ? wrapBanner(String(y - 1), pyW) : ""}${mW ? wrapBanner(mKey, mW) : ""}<div class="cal">
       <div class="cal-head"><button class="nav" data-cal="-1" aria-label="Previous month" ${atFirst?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h3>${calMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="nav" data-cal="1" aria-label="Next month" ${atCurrent?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
       <div class="grid7">${cells}</div>
     </div><div class="daydetail">${detail}</div>${summary}`;
@@ -1504,6 +1504,7 @@ dialog:focus{outline:none}
   function wrapStats(key, p){
     p = p || prof();
     const R = wrapRange(key), inR = d => d >= R.from && d <= R.to;
+    if(R.to >= today()) return null; // only a finished month or year gets a Wrapped
     const mineP = l => (l.p || "amrit") === p.id;
     const liftsAll = state.logs.filter(l => { if(l.base || !mineP(l)) return false; const ex = exById(l.exId); return ex && !isCardio(ex); });
     const lifts = liftsAll.filter(l => l.value > 0);
