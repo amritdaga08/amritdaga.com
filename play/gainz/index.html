@@ -625,10 +625,21 @@ dialog:focus{outline:none}
 #wrap .wshare{margin-top:auto;background:#EFE6D8;color:#1D1914;border:0;border-radius:999px;padding:12px 22px;font:500 15px var(--body);display:inline-flex;align-items:center;gap:8px;min-height:44px}
 #wrap .wimg{position:absolute;inset:0;z-index:8;background:rgba(29,25,20,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
 #wrap .wimg img{max-width:min(86vw,380px);max-height:72vh;border-radius:20px}
-.wraplink{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:10px 0 0;color:var(--moss-ink);font:500 15px var(--body);min-height:44px}
-.wraplinks{display:flex;gap:18px;flex-wrap:wrap;border-top:1px solid var(--rule);margin-top:8px}
-.wrapnudge{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0 0 12px;background:none;border:0;color:var(--moss-ink);font:500 15px var(--body);min-height:44px}
-@media (prefers-reduced-motion:reduce){#wrap .au{animation:none}}
+.wbanner{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;min-height:112px;margin:0 0 14px;padding:18px 16px 18px 20px;border:0;border-radius:var(--r5);background:#1D1914;color:#EFE6D8;text-align:left;font-family:var(--body);cursor:pointer;transition:transform .3s var(--breeze);color-scheme:dark}
+.wbanner:active{transform:scale(.98)}
+.wb-au{position:absolute;border-radius:50%;filter:blur(30px);pointer-events:none;animation:wdrift 10s ease-in-out infinite alternate}
+.wb-a1{width:160px;height:160px;left:-50px;top:-60px;background:#9DC394;opacity:.45}
+.wb-a2{width:150px;height:150px;right:20px;bottom:-90px;background:#D3A6E0;opacity:.4;animation-delay:-4s}
+.wb-txt{position:relative;display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.wb-k{font-size:13px;color:#BCAB95}
+.wb-t{font:400 26px/1.1 var(--display)}
+.wb-s{font-size:13px;color:#BCAB95;margin-top:4px}
+.wb-dots{position:relative;flex:none;max-width:42%}
+.wb-dots svg{display:block}
+.wb-go{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.06));box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.wb-go svg{fill:currentColor;width:16px;height:16px;margin-left:2px}
+#wrapNudge .wbanner{margin:4px 0 16px}
+@media (prefers-reduced-motion:reduce){#wrap .au,.wb-au{animation:none}}
 </style>
 </head>
 <body>
@@ -1472,10 +1483,9 @@ dialog:focus{outline:none}
     const shown = allGroups.concat(Object.keys(mc).filter(g=>!allGroups.includes(g) && g!=="Cardio").sort((a,b)=>(ALL_DAYS.indexOf(a)+1||99)-(ALL_DAYS.indexOf(b)+1||99)));
     const rows = shown.map(g=>`<li><span><i style="background:${colorOf(g)}"></i>${esc(g)}</span><b>${mc[g]||0} <small>${plural(mc[g]||0)}</small></b></li>`).join("")
       + `<li><span><i style="background:var(--line)"></i>Rest</span><b>${mRest} <small>${plural(mRest)}</small></b></li>`;
-    const mKey = mPrefix, yKey = String(y), mW = wrapStats(mKey), yW = wrapStats(yKey), spark = ic("spark");
-    const links = (mW || yW) ? `<div class="wraplinks">${mW ? `<button type="button" class="wraplink" data-wrap="${mKey}">${spark}${esc(MON[m])} Wrapped</button>` : ""}${yW ? `<button type="button" class="wraplink" data-wrap="${yKey}">${spark}${yKey} Wrapped</button>` : ""}</div>` : "";
-    const summary = `<div class="summary"><h3>${calMonth.toLocaleDateString(undefined,{month:"long"})} summary</h3><ul>${rows}</ul>${links}</div>`;
-    $("#historyView").innerHTML = `<div class="cal">
+    const mKey = mPrefix, yKey = String(y), mW = wrapStats(mKey), yW = m === 11 ? wrapStats(yKey) : null;
+    const summary = `<div class="summary"><h3>${calMonth.toLocaleDateString(undefined,{month:"long"})} summary</h3><ul>${rows}</ul></div>${yW ? `<div style="margin-top:14px">${wrapBanner(yKey, yW)}</div>` : ""}`;
+    $("#historyView").innerHTML = `${mW ? wrapBanner(mKey, mW) : ""}<div class="cal">
       <div class="cal-head"><button class="nav" data-cal="-1" aria-label="Previous month" ${atFirst?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h3>${calMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="nav" data-cal="1" aria-label="Next month" ${atCurrent?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
       <div class="grid7">${cells}</div>
     </div><div class="daydetail">${detail}</div>${summary}`;
@@ -1545,35 +1555,54 @@ dialog:focus{outline:none}
       const n = days.filter(d => ds.has(d)).length;
       if(n && (!mate || n > mate.n)) mate = {name: x.name, n};
     });
-    return {R, key, p, days, rest, run: best, ups, upN, total, type, mus, prs, mate};
+    return {R, key, p, days, rest, run: best, ups, upN, total, type, mus, prs, mate, logged: lifts.filter(l => inR(l.date)).length, exN: Object.keys(by).length};
   }
   // dot grids
   const W_OFF = "rgba(239,230,216,.13)";
-  function calDots(s, r, gap){
-    const start = (() => { const first = s.R.year ? (s.days[0] < s.R.from ? s.R.from : s.days[0].slice(0,8) + "01") : s.R.from; const d = new Date(first+"T00:00"); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return iso(d); })();
-    const n = dDiff(start, s.R.year ? s.R.to : iso(new Date(+s.R.from.slice(0,4), +s.R.from.slice(5,7), 0))) + 1, cols = Math.ceil(n / 7), st = r*2 + gap;
-    const dset = new Set(s.days); let h = "";
-    for(let k = 0; k < cols * 7; k++){
-      const d = dAdd(start, k), c = Math.floor(k/7), w = k % 7, kind = dset.has(d) ? "t" : s.rest.has(d) ? "r" : "";
-      h += `<circle class="dot cd" data-k="${kind}" data-i="${k}" cx="${c*st+r+1}" cy="${w*st+r+1}" r="${r}" fill="${W_OFF}"${kind==="r" ? ' stroke-width="1.4"' : ""}/>`;
+  // fixed-size dot grids: drawn at their natural size and only ever scaled down to fit
+  const dotSvg = (w, h, inner, maxW) => `<svg viewBox="0 0 ${w} ${h}" width="${Math.round(Math.min(w, maxW || w))}" height="${Math.round(h * Math.min(1, (maxW || w) / w))}" style="display:block;margin:0 auto;max-width:100%;height:auto" aria-hidden="true">${inner}</svg>`;
+  function calDots(s, r, gap, lab){
+    const st = r*2 + gap, dset = new Set(s.days), mon = d => { const x = new Date(d+"T00:00"); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return iso(x); };
+    const kind = d => dset.has(d) ? "t" : s.rest.has(d) ? "r" : "";
+    const dot = (d, k, cx, cy) => `<circle class="dot cd" data-k="${kind(d)}" data-i="${k}" cx="${cx}" cy="${cy}" r="${r}" fill="${W_OFF}"${kind(d)==="r" ? ' stroke-width="1.6"' : ""}/>`;
+    let h = "";
+    if(!s.R.year){
+      const first = s.R.from, last = iso(new Date(+first.slice(0,4), +first.slice(5,7), 0)), start = mon(first), n = dDiff(start, last) + 1, rows = Math.ceil(n / 7);
+      const top = lab ? 18 : 0;
+      if(lab) h += "MTWTFSS".split("").map((c,i) => `<text x="${i*st + r + 1}" y="11" fill="#BCAB95" font-size="11" font-family="Instrument Sans" text-anchor="middle">${c}</text>`).join("");
+      for(let k = 0; k < rows * 7; k++){ const d = dAdd(start, k); if(d < first || d > last) continue; h += dot(d, k, (k%7)*st + r + 1, Math.floor(k/7)*st + r + 1 + top); }
+      return dotSvg(7*st, rows*st + top, h);
     }
-    return `<svg viewBox="0 0 ${cols*st} ${7*st}" width="100%" aria-hidden="true">${h}</svg>`;
+    const from = s.days[0].slice(0,8) + "01", start = mon(from), n = dDiff(start, s.R.to) + 1, cols = Math.ceil(n / 7);
+    for(let k = 0; k < cols * 7; k++){ const d = dAdd(start, k); if(d < from || d > s.R.to) continue; h += dot(d, k, Math.floor(k/7)*st + r + 1, (k%7)*st + r + 1); }
+    return dotSvg(cols*st, 7*st, h);
   }
   function liftDots(g){
     let ls = g.ls.slice(); if(ls.length > 14){ const step = (ls.length - 1) / 13; ls = Array.from({length:14}, (_,i) => ls[Math.round(i*step)]); }
     const max = Math.max(...ls.map(l => l.value)), rows = 8, st = 25;
     let h = ""; ls.forEach((l,c) => { const lv = Math.max(1, Math.round(l.value / max * rows)); for(let r = 0; r < rows; r++){ const on = (rows - r) <= lv; h += `<circle class="dot ld" data-c="${c}" data-on="${on?1:0}" data-top="${(rows - r) === lv ? 1 : 0}" cx="${c*st+9}" cy="${r*20+8}" r="6" fill="${W_OFF}"/>`; } });
-    return `<svg viewBox="0 0 ${ls.length*st-7} ${rows*20}" width="100%" aria-hidden="true">${h}</svg>`;
+    return dotSvg(ls.length*st - 7, rows*20, h);
   }
   const gainTxt = g => g.last / g.first >= 2 ? `${fmt(g.last / g.first)}×` : `+${g.pct}%`;
   const shortD = d => new Date(d+"T00:00").toLocaleDateString(undefined, {day:"numeric", month:"short"});
+  // the closing grid: always four facts, most motivating first
+  function wrapTiles(s){
+    const g = s.ups[0], T = [["Training days", String(s.days.length), s.run > 1 ? `${s.run} days in a row` : `in ${s.R.label}`]];
+    if(s.prs.length) T.push(["Personal bests", String(s.prs.length), `latest: ${s.prs[0].ex.name}`]);
+    if(g) T.push(["Most improved", gainTxt(g), g.ex.name]);
+    if(s.total >= 3) T.push(["Your type", s.type[0], `${s.upN} of ${s.total} lifts up`, 1]);
+    if(s.mate) T.push(["Gym dates", String(s.mate.n), `with ${s.mate.name}`]);
+    T.push(["Lifts logged", String(s.logged), `${s.exN} exercises`]);
+    T.push(["Rest days", String(s.rest.size), "to recover"]);
+    return T.slice(0, 4);
+  }
   function wrapCards(s){
     const C = [], name = esc(s.p.name), rng = s.R.year ? `${MON[+s.days[0].slice(5,7)-1].slice(0,3)} to ${MON[+s.days[s.days.length-1].slice(5,7)-1].slice(0,3)}` : s.R.from.slice(0,4);
     const au = (a, b, c) => `<div class="au" style="width:300px;height:300px;background:${a};${b}"></div><div class="au" style="width:200px;height:200px;background:${c[0]};${c[1]};animation-delay:-3s;opacity:.35"></div>`;
     C.push(`${au("#9DC394","left:-70px;top:45%",["#9CC3F0","right:-80px;top:40px"])}<div class="win">
       <p class="wlab up d1">Your ${esc(s.R.label)} · ${esc(rng)}</p><p class="wttl up d1">You showed up</p>
       <p class="wnum up d2" style="font-size:96px;margin:22px 0 0"><span class="cnt" data-to="${s.days.length}">0</span></p><p class="up d2" style="font-size:16px;margin:4px 0 0">training days</p>
-      <div class="lg up d3" style="margin-top:auto;padding:16px"><div class="whd"><span>Every day, week by week</span><span class="wlab">${s.run > 1 ? `${s.run}-day run` : ""}</span></div>${calDots(s, 6, 5.6)}
+      <div class="lg up d3" style="margin-top:auto;padding:16px"><div class="whd"><span>${s.R.year ? "Every day, week by week" : "Every day this month"}</span><span class="wlab">${s.run > 1 ? `${s.run}-day run` : ""}</span></div>${s.R.year ? calDots(s, 6, 5.6) : calDots(s, 10, 10, 1)}
       <div class="wleg wlab"><span><svg width="8" height="8"><circle cx="4" cy="4" r="4" fill="#9DC394"/></svg> Trained</span><span><svg width="8" height="8"><circle cx="4" cy="4" r="3.3" fill="none" stroke="#9CC3F0" stroke-width="1.4"/></svg> Rest</span></div></div></div>`);
     const g = s.ups[0];
     if(g){
@@ -1606,21 +1635,17 @@ dialog:focus{outline:none}
       const low = s.mus.filter(m => m[1] <= lowCut).slice(-2).map(m => nm(m[0]));
       let h = ""; s.mus.forEach(([g,v],c) => { const n = v ? Math.max(1, Math.round(v / mx * 11)) : 0; for(let r = 0; r < 11; r++) h += `<circle class="dot md" data-c="${c}" data-r="${10-r}" data-on="${(10-r) < n ? 1 : 0}" data-low="${v <= lowCut ? 1 : 0}" cx="${c*ms+38}" cy="${r*13+6}" r="4.6" fill="${W_OFF}"/>`; h += `<text x="${c*ms+38}" y="157" fill="#BCAB95" font-size="10" font-family="Instrument Sans" text-anchor="end" transform="rotate(-55 ${c*ms+38} 157)">${esc(nm(g))}</text>`; });
       const many = n => /s$/.test(n), lead = nm(s.mus[0][0]);
-      const head = `${esc(lead)} lead${many(lead) ? "" : "s"}.<br>` + (low.length ? `Room to grow: ${esc(low.map(n => n.toLowerCase()).join(" and "))}.` : "Everything’s pulling its weight.");
+      const head = `${esc(lead)} worked hardest.`; void low; void many;
       C.push(`${au("#F5A65B","left:-60px;top:15%",["#F59A92","right:-70px;bottom:30px"])}<div class="win">
-        <p class="wlab up d1">Balance</p><p class="wttl up d1">${head}</p>
-        <div class="lg up d2" style="margin-top:20px;padding:16px 14px 12px"><svg viewBox="0 0 ${s.mus.length*ms+30} 205" width="100%" aria-hidden="true">${h}</svg></div>
+        <p class="wlab up d1">Muscles worked</p><p class="wttl up d1">${head}</p>
+        <div class="lg up d2" style="margin-top:20px;padding:16px 14px 12px">${dotSvg(s.mus.length*ms + 30, 205, h)}</div>
         ${s.prs.length ? `<div class="lg up d4" style="margin-top:auto;padding:14px 16px"><div class="whd" style="margin-bottom:6px"><span>New personal bests</span><span class="wnum" style="font-size:22px">${s.prs.length}</span></div>${s.prs.slice(0,2).map(x => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-top:4px"><span>${esc(x.ex.name)} · ${esc(fmtW(x.v, x.ex, x.d))}</span><span class="wlab" style="flex:none">${shortD(x.d)}</span></div>`).join("")}</div>` : ""}</div></div>`);
     }
-    const tiles = [["Training days", s.days.length, s.run > 1 ? `${s.run}-day run` : `${s.rest.size} rest days`]];
-    if(g) tiles.push(["Most improved", gainTxt(g), `${g.ex.name} · ${fmtW(g.last, g.ex, s.R.to)}`]);
-    if(s.total >= 3) tiles.push(["Your type", s.type[0], `${s.upN} of ${s.total} up`, 1]);
-    tiles.push(s.mate ? ["Gym dates", s.mate.n, `with ${s.mate.name}`] : ["Rest days", s.rest.size, "marked"]);
-    if(tiles.length < 4) tiles.push(["Rest days", s.rest.size, "marked"]);
+    const tiles = wrapTiles(s);
     C.push(`<div class="au" style="width:260px;height:260px;background:#9DC394;left:-80px;top:-40px;opacity:.5"></div><div class="au" style="width:240px;height:240px;background:#D3A6E0;right:-90px;top:200px;animation-delay:-3s;opacity:.5"></div><div class="au" style="width:220px;height:220px;background:#F5A65B;left:10px;bottom:-100px;animation-delay:-6s;opacity:.4"></div><div class="win">
       <p class="wlab up d1">${name} · ${esc(s.R.label)} Wrapped</p>
-      <div class="wbento">${tiles.slice(0,4).map((t,i) => `<div class="lg up ${i < 1 ? "d1" : i < 3 ? "d2" : "d3"}"><span style="font-size:14px">${esc(t[0])}</span><span class="wnum" style="font-size:${t[3] ? 22 : 40}px">${esc(String(t[1]))}</span><span class="wlab">${esc(t[2])}</span></div>`).join("")}</div>
-      <div class="lg up d3" style="margin-top:10px;padding:14px">${calDots(s, 4, 9.6)}</div>
+      <div class="wbento">${tiles.map((t,i) => `<div class="lg up ${i < 1 ? "d1" : i < 3 ? "d2" : "d3"}"><span style="font-size:14px">${esc(t[0])}</span><span class="wnum" style="font-size:${t[3] ? 22 : 40}px">${esc(String(t[1]))}</span><span class="wlab">${esc(t[2])}</span></div>`).join("")}</div>
+      <div class="lg up d3" style="margin-top:10px;padding:14px">${s.R.year ? calDots(s, 4, 9.6) : calDots(s, 7, 7)}</div>
       <button type="button" class="wshare up d4" data-wact="share">${ic("share")}Share</button></div>`);
     return C;
   }
@@ -1643,7 +1668,7 @@ dialog:focus{outline:none}
     s.querySelectorAll(".ld").forEach(d => { if(d.dataset.on === "1") wrapLater(() => d.setAttribute("fill", d.dataset.top === "1" ? "#EAF3FD" : "#9CC3F0"), 1100 + (+d.dataset.c) * 130); });
     s.querySelectorAll(".rd").forEach(d => { if(+d.dataset.k < +d.dataset.n) wrapLater(() => d.setAttribute("fill", +d.dataset.k < 5 ? "#F5A65B" : "#F59A92"), 700 + (+d.dataset.j) * 160 + (+d.dataset.k) * 70); });
     s.querySelectorAll(".rg").forEach(d => { if(d.dataset.on === "1") wrapLater(() => d.setAttribute("fill", "#D3A6E0"), 500 + (+d.dataset.i) * Math.min(60, 1100 / Math.max(1, wrapS.upN))); });
-    s.querySelectorAll(".md").forEach(d => { if(d.dataset.on === "1") wrapLater(() => d.setAttribute("fill", d.dataset.low === "1" ? "#F5A65B" : "#EFE6D8"), 600 + (+d.dataset.c) * 80 + (+d.dataset.r) * 30); });
+    s.querySelectorAll(".md").forEach(d => { if(d.dataset.on === "1") wrapLater(() => d.setAttribute("fill", d.dataset.c === "0" ? "#F5A65B" : "#EFE6D8"), 600 + (+d.dataset.c) * 80 + (+d.dataset.r) * 30); });
     wrapT0 = performance.now();
   }
   function wrapTick(t){
@@ -1675,20 +1700,16 @@ dialog:focus{outline:none}
     const rr = (px, py, w, h, r) => { x.beginPath(); x.roundRect(px, py, w, h, r); };
     const glass = (px, py, w, h) => { rr(px, py, w, h, 56); x.fillStyle = "rgba(255,255,255,.10)"; x.fill(); x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 2; x.stroke(); };
     x.textAlign = "center"; x.fillStyle = "#BCAB95"; x.font = '400 38px "Instrument Sans"'; x.fillText(`${s.p.name} · ${s.R.label} Wrapped`, W/2, 200);
-    const g = s.ups[0], tiles = [["Training days", String(s.days.length), s.run > 1 ? `${s.run}-day run` : `${s.rest.size} rest days`]];
-    if(g) tiles.push(["Most improved", gainTxt(g), g.ex.name]);
-    if(s.total >= 3) tiles.push(["Your type", s.type[0], `${s.upN} of ${s.total} up`, 1]);
-    tiles.push(s.mate ? ["Gym dates", String(s.mate.n), `with ${s.mate.name}`] : ["Rest days", String(s.rest.size), "marked"]);
-    if(tiles.length < 4) tiles.push(["Rest days", String(s.rest.size), "marked"]);
+    const tiles = wrapTiles(s);
     const tw = 456, th = 400, gx = 64, gy = 300;
-    tiles.slice(0,4).forEach((t,i) => { const px = gx + (i % 2) * (tw + 40), py = gy + Math.floor(i / 2) * (th + 40); glass(px, py, tw, th);
+    tiles.forEach((t,i) => { const px = gx + (i % 2) * (tw + 40), py = gy + Math.floor(i / 2) * (th + 40); glass(px, py, tw, th);
       x.textAlign = "left"; x.fillStyle = "#EFE6D8"; x.font = '400 40px "Instrument Sans"'; x.fillText(t[0], px + 40, py + 80);
       let fs = t[3] ? 64 : 140; x.font = `400 ${fs}px "Young Serif"`; while(x.measureText(t[1]).width > tw - 80 && fs > 30){ fs -= 4; x.font = `400 ${fs}px "Young Serif"`; } x.fillText(t[1], px + 40, py + (t[3] ? 240 : 270));
       x.fillStyle = "#BCAB95"; x.font = '400 34px "Instrument Sans"'; let sub = t[2]; while(x.measureText(sub).width > tw - 80 && sub.length > 4) sub = sub.slice(0, -2) + "…"; x.fillText(sub, px + 40, py + th - 50); });
     const cy = gy + 2 * (th + 40); glass(64, cy, 952, 500);
-    const tmp = document.createElement("div"); tmp.innerHTML = calDots(s, 4, 9.6); const circles = [...tmp.querySelectorAll("circle")], vb = tmp.querySelector("svg").getAttribute("viewBox").split(" ").map(Number);
-    const sc = Math.min(872 / vb[2], 420 / vb[3]), ox = 64 + (952 - vb[2] * sc) / 2, oy = cy + (500 - vb[3] * sc) / 2;
-    circles.forEach(ci => { const k = ci.dataset.k, cx = ox + +ci.getAttribute("cx") * sc, cyy = oy + +ci.getAttribute("cy") * sc, r = 4 * sc; x.beginPath(); x.arc(cx, cyy, k === "r" ? r - 2 : r, 0, Math.PI * 2);
+    const tmp = document.createElement("div"); tmp.innerHTML = s.R.year ? calDots(s, 4, 9.6) : calDots(s, 7, 7); const circles = [...tmp.querySelectorAll("circle")], vb = tmp.querySelector("svg").getAttribute("viewBox").split(" ").map(Number);
+    const sc = Math.min(872 / vb[2], 420 / vb[3], 2.4), ox = 64 + (952 - vb[2] * sc) / 2, oy = cy + (500 - vb[3] * sc) / 2;
+    circles.forEach(ci => { const k = ci.dataset.k, cx = ox + +ci.getAttribute("cx") * sc, cyy = oy + +ci.getAttribute("cy") * sc, r = +ci.getAttribute("r") * sc; x.beginPath(); x.arc(cx, cyy, k === "r" ? r - 2 : r, 0, Math.PI * 2);
       if(k === "t"){ x.fillStyle = "#9DC394"; x.fill(); } else if(k === "r"){ x.strokeStyle = "#9CC3F0"; x.lineWidth = 3; x.stroke(); } else { x.fillStyle = "rgba(239,230,216,.13)"; x.fill(); } });
     x.textAlign = "center"; x.fillStyle = "#EFE6D8"; x.font = '400 56px "Young Serif"'; x.fillText("Gainz", W/2, H - 110);
     return new Promise(res => c.toBlob(res, "image/png"));
@@ -1712,6 +1733,19 @@ dialog:focus{outline:none}
   ["pointerup","pointercancel","pointerleave"].forEach(ev => $("#wrap").addEventListener(ev, () => wrapPaused = false));
   $("#wrap").addEventListener("keydown", e => { if(e.key === "ArrowRight") wrapShow(wrapCur + 1); else if(e.key === "ArrowLeft") wrapShow(wrapCur - 1); });
   $("#wrap").addEventListener("close", () => { if($("#wrap").innerHTML) closeWrap(); });
+  // the invitation: a small dark card in Wrapped's own look, with a glimpse of the calendar
+  function wrapBanner(key, s){
+    const cols = {};
+    if(s.R.year){ for(let m = +s.days[0].slice(5,7); m <= +s.R.to.slice(5,7); m++) cols[m] = 0; s.days.forEach(d => cols[+d.slice(5,7)]++); }
+    else { s.days.forEach(d => { const w = Math.floor((+d.slice(8) - 1 + ((new Date(s.R.from+"T00:00").getDay()+6)%7)) / 7); cols[w] = (cols[w]||0) + 1; }); for(let w = 0; w <= Math.max(...Object.keys(cols).map(Number)); w++) cols[w] ||= 0; }
+    const vals = Object.keys(cols).sort((a,b) => a - b).map(k => cols[k]), mx = Math.max(...vals, 1), R5 = 3.4, ST = 10;
+    let h = ""; vals.forEach((v,c) => { const n = Math.round(v / mx * 6); for(let r = 0; r < 6; r++) h += `<circle cx="${c*ST+R5}" cy="${r*ST+R5}" r="${R5}" fill="${(5 - r) < n ? "#9DC394" : "rgba(239,230,216,.16)"}"/>`; });
+    const dots = dotSvg(vals.length*ST, 6*ST, h);
+    const facts = [`${s.days.length} days`, s.prs.length ? `${s.prs.length} best${s.prs.length > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+    return `<button type="button" class="wbanner" data-wrap="${key}" aria-label="Watch your ${esc(s.R.label)} Wrapped"><span class="wb-au wb-a1"></span><span class="wb-au wb-a2"></span>
+      <span class="wb-txt"><span class="wb-k">Your ${esc(s.R.label)}</span><span class="wb-t">Wrapped</span><span class="wb-s">${facts}</span></span>
+      <span class="wb-dots">${dots}</span><span class="wb-go">${ic("play")}</span></button>`;
+  }
   // a quiet nudge for the month (or year) that just ended, on its first three days
   function wrapNudge(){
     const t = today(), d = +t.slice(8), y = +t.slice(0,4), m = +t.slice(5,7);
@@ -1719,7 +1753,7 @@ dialog:focus{outline:none}
     const key = m === 1 && wrapStats(String(y - 1)) ? String(y - 1) : `${m === 1 ? y - 1 : y}-${String(m === 1 ? 12 : m - 1).padStart(2,"0")}`;
     try{ if(localStorage.getItem(`gainz-wrap-${prof().id}-${key}`)) return ""; }catch(e){ /* storage unavailable */ }
     const s = wrapStats(key); if(!s) return "";
-    return `<button type="button" class="wrapnudge" data-wrap="${key}">${ic("spark")}Your ${esc(s.R.label)} Wrapped is ready</button>`;
+    return wrapBanner(key, s);
   }
 
   const SMOOTH = ["#plan", "#restAct", "#list", "#cov"];
