@@ -918,14 +918,19 @@ dialog:focus{outline:none}
   function markRest(){
     const lift = l => mine(l) && !l.base && l.date===ad() && !isCardio(exById(l.exId)||{});
     const n = state.logs.filter(lift).length;
-    const doRest = () => { state.logs = state.logs.filter(l=>!lift(l)); if(!isRest(ad())) rests().push(ad()); userPicked = true; filter = REST; persist(); render(); };
+    const doRest = () => { state.logs = state.logs.filter(l=>!lift(l)); if(!isRest(ad())) rests().push(ad()); prof().unrested = (prof().unrested||[]).filter(d=>d!==ad()); userPicked = true; filter = REST; persist(); render(); };
     if(n) ask(`You logged ${n} exercise${n>1?"s":""} on this day. Marking it as rest removes ${n>1?"them":"it"}.`, "Mark as rest", "Make this a rest day?", "Keep workout").then(ok=>ok&&doRest());
     else doRest();
   }
   // choosing a workout on a day marked as rest means you trained: the rest mark goes
   function pickDay(g){
     if(g===REST){ if(em || ro()){ filter = REST; userPicked = true; render(); } else markRest(); return; }
-    if(!em && !ro() && isRest(ad())){ prof().rests = rests().filter(d=>d!==ad()); persist(); }
+    if(!em && !ro() && isRest(ad())){
+      prof().rests = rests().filter(d=>d!==ad());
+      const cut = new Date(); cut.setDate(cut.getDate()-14);
+      prof().unrested = [...new Set([...(prof().unrested||[]).filter(d=>d>=iso(cut)), ad()])];
+      persist();
+    }
     filter = g; userPicked = true; openId = null; render();
   }
 
@@ -1167,19 +1172,25 @@ dialog:focus{outline:none}
       ? `<li><i class="lwk"></i><div><b>Ready:</b> ${esc(gaps.join(", "))}</div></li>`
       : `<li><i class="lwk"></i><div><b>Ready:</b> everything else. Your last 7 days were balanced.</div></li>`;
   }
-  function renderRest(box){
+  function renderRest(box, pre){
     const rv = recovery(), groups = Object.keys(MUSCLES);
     const st = g => rv.stateOf(rv.grp[g], g);
     const levelOf = (g,h) => h ? rv.stateOf(rv.head[g+"."+h], g) : st(g);
     const names = k => groups.filter(g=>st(g)===k).map(g=>MUSCLES[g].n);
     const line = (k, label) => { const n = names(k); return n.length ? `<li><i class="l${k}"></i><div><b>${label}</b> ${esc(n.join(", "))}</div></li>` : ""; };
     const gaps = names("nh").concat(names("as"));
-    const marked = isRest(ad());
     $("#restAct").innerHTML = ""; $("#restAct").hidden = true;
-    if(!marked){ box.hidden = true; return; }
-    const pl = ad()===today() ? plan() : null;
-    const next = pl && pl.group && pl.group!==REST ? `<p class="rec-next">Up next: <button class="link" data-act="train" data-g="${esc(pl.group)}">${esc(dayLabel(pl.group))}</button></p>` : "";
-    let html = `<div class="cov-title"><h3>Recovery and balance</h3>${next}</div>${figs("wk", (g,h)=>levelOf(g,h))}`;
+    let top = "";
+    if(pre){
+      // before the first lift of a workout day: flag only the planned muscles that are still recovering
+      const planned = [...new Set(dayIds(filter).map(exById).filter(Boolean).flatMap(mainGroupsOf))];
+      const sore = planned.filter(g=>st(g)==="rc").map(g=>MUSCLES[g].n);
+      if(sore.length) top = `<p class="rec-next">${esc(sore.join(", "))} still recovering</p>`;
+    } else {
+      const pl = ad()===today() ? plan() : null;
+      if(pl && pl.group && pl.group!==REST) top = `<p class="rec-next">Up next: <button class="link" data-act="train" data-g="${esc(pl.group)}">${esc(dayLabel(pl.group))}</button></p>`;
+    }
+    let html = `${top ? `<div class="cov-title">${top}</div>` : ""}${figs("wk", (g,h)=>levelOf(g,h))}`;
     const g = covSel.wk;
     if(g && MUSCLES[g]){
       html += `<div class="cov-detail"><h4>${esc(MUSCLES[g].n)}</h4><p class="cov-role">Usually recovers in ${tierOf(g)[2]}.</p><ul class="rs">${Object.entries(MUSCLES[g].h).map(([h,label])=>{
@@ -1199,9 +1210,10 @@ dialog:focus{outline:none}
     ra.hidden = filter!==REST;
     if(filter===REST){ renderRest(box); return; }
     const ids = new Set(state.logs.filter(l=>mine(l) && !l.base && l.date===ad()).map(l=>l.exId));
+    if(![...ids].some(id=>{ const e = exById(id); return e && !isCardio(e); })){ renderRest(box, true); return; }
     const cv = coverage([...ids].map(exById).filter(Boolean));
     const levelOf = (g,h) => lvl(h ? cv.head[g+"."+h] : cv.grp[g]);
-    let html = `<div class="cov-title"><h3>${ad()===today() ? "Muscles trained today" : `Muscles trained on ${esc(niceDate(ad()))}`}</h3></div>${figs("wk", levelOf)}`;
+    let html = figs("wk", levelOf);
     const g0 = covSel.wk;
     if(!ids.size){
       html += g0 && MUSCLES[g0]
@@ -1290,6 +1302,10 @@ dialog:focus{outline:none}
     document.querySelector(".datepick").classList.toggle("is-today", shown === today());
     const gsShown = gs;
     const restSuggested = !em && ad()===today() && p.rest && !p.marked;
+    if(restSuggested && !ro() && !(prof().unrested||[]).includes(today())
+       && !state.logs.some(l=>mine(l) && !l.base && l.date===today() && !isCardio(exById(l.exId)||{}))){
+      rests().push(today()); persist();
+    }
     if(!userPicked) filter = (isRest(ad()) || restSuggested) ? REST : p.group;
     if(filter!==REST && (!filter || !gsShown.includes(filter))) filter = gsShown[0] || null;
     if(em) renderPlan(null, "Editing", esc(em.moveTo!==em.orig ? `Moves to ${niceDate(em.moveTo)} when you save.` : "Nothing is saved until you tap Save."), "back");
