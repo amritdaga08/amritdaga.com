@@ -92,7 +92,7 @@
   --linen:#F4EFE6; --paper:#FFFDF8; --bark:#3B2F25; --bark-soft:#6B5A4A; --rule:#E0D6C4;
   --moss:#6B9B63; --sage:#6B9B63; --moss-ink:#456B3F; --open-bg:#4A7243; --open-fg:#FFFDF8;
   --rain:#2D63A6; --sun:#9A4A0A; --fire:#B42318; --sprout:#456B3F;
-  --t1:#4A7243; --t2:#2D63A6; --t3:#9A4A0A; --t4:#B42318; --t5:#6B5A4A; --t6:#3B2F25; --t-ink:#FFFDF8;
+  --t1:#4A7243; --t2:#2D63A6; --t3:#9A4A0A; --t4:#B42318; --t5:#6B5A4A; --t6:#3B2F25; --t7:#7A3E8A; --t8:#1F7A74; --t9:#8A6400; --t-ink:#FFFDF8;
   --pick:color-mix(in srgb,var(--sage) 20%,transparent);
   --scrim:rgba(59,47,37,.45); --lift:rgba(59,47,37,.18); --raised:#FFFDF8; --edge:transparent;
   --rest-bg:var(--paper); --rest-fg:var(--bark); --rest-line:var(--rain); --rest-title:var(--rain);
@@ -114,7 +114,7 @@
     --rain:#9CC3F0; --sun:#F5A65B; --fire:#F59A92; --sprout:#A9CF9F;
     --scrim:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45); --raised:#302921; --edge:rgba(239,230,216,.14);
   --rest-bg:var(--rain); --rest-fg:var(--open-fg); --rest-line:transparent; --rest-title:inherit;
-    --t1:#9DC394; --t2:#9CC3F0; --t3:#F5A65B; --t4:#F59A92; --t5:#BCAB95; --t6:#EFE6D8; --t-ink:#1D1914;
+    --t1:#9DC394; --t2:#9CC3F0; --t3:#F5A65B; --t4:#F59A92; --t5:#BCAB95; --t6:#EFE6D8; --t7:#D3A6E0; --t8:#8FD3CB; --t9:#E8C766; --t-ink:#1D1914;
     color-scheme:dark;
   }
 }
@@ -124,7 +124,7 @@
   --rain:#9CC3F0; --sun:#F5A65B; --fire:#F59A92; --sprout:#A9CF9F;
   --scrim:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45); --raised:#302921; --edge:rgba(239,230,216,.14);
   --rest-bg:var(--rain); --rest-fg:var(--open-fg); --rest-line:transparent; --rest-title:inherit;
-  --t1:#9DC394; --t2:#9CC3F0; --t3:#F5A65B; --t4:#F59A92; --t5:#BCAB95; --t6:#EFE6D8; --t-ink:#1D1914;
+  --t1:#9DC394; --t2:#9CC3F0; --t3:#F5A65B; --t4:#F59A92; --t5:#BCAB95; --t6:#EFE6D8; --t7:#D3A6E0; --t8:#8FD3CB; --t9:#E8C766; --t-ink:#1D1914;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -1379,14 +1379,13 @@ dialog:focus{outline:none}
     $("#list").innerHTML = mainHtml;
   }
 
-  const COLORS = ["var(--t1)","var(--t2)","var(--t3)","var(--t4)","var(--t5)","var(--t6)"]; // Moss, Winter, Autumn, Summer, Soft Bark, Bark
-  const ALL_DAYS = [...new Set(Object.values(SPLITS).flat())];
+  // each day keeps one colour whatever split you're on. Upper/Lower and Full Body share the first four; Push, Pull and Legs have their own
+  const DAY_COLOR = {"Upper A":1,"Lower A":2,"Upper B":3,"Lower B":4,"Full Body A":1,"Full Body B":2,"Full Body C":3,"Push":7,"Pull":8,"Legs":9};
   const colorOf = g => {
-    const r = rot(); let i = r.indexOf(g);
-    if(i < 0){ const others = ALL_DAYS.filter(x=>!r.includes(x)), j = others.indexOf(g);
-      i = j >= 0 ? r.length + j : [...String(g)].reduce((h,c)=>(h*31 + c.charCodeAt(0)) >>> 0, 7); }
-    return COLORS[i % COLORS.length];
+    const n = DAY_COLOR[g] || [1,2,3,4,7,8,9][[...String(g)].reduce((h,c)=>(h*31 + c.charCodeAt(0)) >>> 0, 7) % 7];
+    return `var(--t${n})`;
   };
+  const ALL_DAYS = Object.values(SPLITS).flat();
   const shortOf = g => g.includes("&") ? g.split("&").map(w=>w.trim()[0]).join("&") : g.split(" ")[0].slice(0,6);
   let calMonth = null, selDate = null;
 
@@ -1433,7 +1432,7 @@ dialog:focus{outline:none}
       }
     }
     const plural = n => n===1?"day":"days";
-    const shown = allGroups.concat(Object.keys(mc).filter(g=>!allGroups.includes(g) && g!=="Cardio"));
+    const shown = allGroups.concat(Object.keys(mc).filter(g=>!allGroups.includes(g) && g!=="Cardio").sort((a,b)=>(ALL_DAYS.indexOf(a)+1||99)-(ALL_DAYS.indexOf(b)+1||99)));
     const rows = shown.map(g=>`<li><span><i style="background:${colorOf(g)}"></i>${esc(g)}</span><b>${mc[g]||0} <small>${plural(mc[g]||0)}</small></b></li>`).join("")
       + `<li><span><i style="background:var(--line)"></i>Rest</span><b>${mRest} <small>${plural(mRest)}</small></b></li>`;
     const summary = `<div class="summary"><h3>${calMonth.toLocaleDateString(undefined,{month:"long"})} summary</h3><ul>${rows}</ul></div>`;
