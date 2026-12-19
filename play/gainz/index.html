@@ -622,6 +622,13 @@ dialog:focus{outline:none}
 #wrap .ws.on .up{opacity:1;transform:none}
 #wrap .ws.on .d1{transition-delay:.1s}#wrap .ws.on .d2{transition-delay:.35s}#wrap .ws.on .d3{transition-delay:1s}#wrap .ws.on .d4{transition-delay:1.8s}
 #wrap .dot{transition:fill .3s var(--breeze)}
+#wrap .wpair{display:flex;justify-content:center;margin-top:26px}
+#wrap .wav{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:500 26px var(--body);align-self:auto;text-align:center}
+#wrap .wav+.wav{margin-left:-14px}
+#wrap .ws.on .wpair .wav:first-child{animation:wmeetL 1s var(--breeze) .3s both}
+#wrap .ws.on .wpair .wav:last-child{animation:wmeetR 1s var(--breeze) .3s both}
+@keyframes wmeetL{from{transform:translateX(-50px)}to{transform:none}}
+@keyframes wmeetR{from{transform:translateX(50px)}to{transform:none}}
 #wrap .wshare{margin-top:auto;background:#EFE6D8;color:#1D1914;border:0;border-radius:999px;padding:12px 22px;font:500 15px var(--body);display:inline-flex;align-items:center;gap:8px;min-height:44px}
 #wrap .wimg{position:absolute;inset:0;z-index:8;background:rgba(29,25,20,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
 #wrap .wimg img{max-width:min(86vw,380px);max-height:72vh;border-radius:20px}
@@ -1559,8 +1566,8 @@ dialog:focus{outline:none}
     let mate = null;
     (state.profiles || []).filter(x => x.id !== p.id).forEach(x => {
       const ds = new Set(state.logs.filter(l => !l.base && (l.p || "amrit") === x.id && inR(l.date)).map(l => l.date));
-      const n = days.filter(d => ds.has(d)).length;
-      if(n && (!mate || n > mate.n)) mate = {name: x.name, n};
+      const both = days.filter(d => ds.has(d)), n = both.length;
+      if(n && (!mate || n > mate.n)) mate = {name: x.name, n, both: new Set(both)};
     });
     return {R, key, p, days, rest, run: best, ups, upN, total, type, mus, prs, mate, logged: lifts.filter(l => inR(l.date)).length, exN: Object.keys(by).length};
   }
@@ -1568,9 +1575,9 @@ dialog:focus{outline:none}
   const W_OFF = "rgba(239,230,216,.13)";
   // fixed-size dot grids: drawn at their natural size and only ever scaled down to fit
   const dotSvg = (w, h, inner, maxW) => `<svg viewBox="0 0 ${w} ${h}" width="${Math.round(Math.min(w, maxW || w))}" height="${Math.round(h * Math.min(1, (maxW || w) / w))}" style="display:block;margin:0 auto;max-width:100%;height:auto" aria-hidden="true">${inner}</svg>`;
-  function calDots(s, r, gap, lab){
+  function calDots(s, r, gap, lab, both){
     const st = r*2 + gap, dset = new Set(s.days), mon = d => { const x = new Date(d+"T00:00"); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return iso(x); };
-    const kind = d => dset.has(d) ? "t" : s.rest.has(d) ? "r" : "";
+    const kind = d => both ? (both.has(d) ? "m" : dset.has(d) ? "y" : "") : dset.has(d) ? "t" : s.rest.has(d) ? "r" : "";
     const dot = (d, k, cx, cy) => `<circle class="dot cd" data-k="${kind(d)}" data-i="${k}" cx="${cx}" cy="${cy}" r="${r}" fill="${W_OFF}"${kind(d)==="r" ? ' stroke-width="1.6"' : ""}/>`;
     let h = "";
     if(!s.R.year){
@@ -1648,6 +1655,16 @@ dialog:focus{outline:none}
         <div class="lg up d2" style="margin-top:20px;padding:16px 14px 12px">${dotSvg(s.mus.length*ms + 30, 205, h)}</div>
         ${s.prs.length ? `<div class="lg up d4" style="margin-top:auto;padding:14px 16px"><div class="whd" style="margin-bottom:6px"><span>New personal bests</span><span class="wnum" style="font-size:22px">${s.prs.length}</span></div>${s.prs.slice(0,2).map(x => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-top:4px"><span>${esc(x.ex.name)} · ${esc(fmtW(x.v, x.ex, x.d))}</span><span class="wlab" style="flex:none">${shortD(x.d)}</span></div>`).join("")}</div>` : ""}</div></div>`);
     }
+    if(s.mate){
+      const ini = n => esc(String(n).trim().charAt(0).toUpperCase());
+      C.push(`${au("#8FD3CB","left:-40px;top:25%",["#D3A6E0","right:-60px;top:20px"])}<div class="win">
+        <p class="wlab up d1">Gym dates</p>
+        <div class="up d2 wpair"><span class="wav lg">${ini(s.p.name)}</span><span class="wav lg">${ini(s.mate.name)}</span></div>
+        <p class="wnum up d2" style="font-size:96px;margin:18px 0 0"><span class="cnt" data-to="${s.mate.n}">0</span></p>
+        <p class="up d2" style="font-size:16px;margin:4px 0 0">day${s.mate.n === 1 ? "" : "s"} you and ${esc(s.mate.name)} both trained</p>
+        <div class="lg up d3" style="margin-top:auto;padding:16px"><div class="whd"><span>${s.R.year ? "Every day, week by week" : "Every day this month"}</span></div>${s.R.year ? calDots(s, 6, 5.6, 0, s.mate.both) : calDots(s, 10, 10, 1, s.mate.both)}
+        <div class="wleg wlab"><span><svg width="8" height="8"><circle cx="4" cy="4" r="4" fill="#8FD3CB"/></svg> Together</span><span><svg width="8" height="8"><circle cx="4" cy="4" r="4" fill="rgba(157,195,148,.45)"/></svg> You</span></div></div></div>`);
+    }
     const tiles = wrapTiles(s);
     C.push(`<div class="au" style="width:260px;height:260px;background:#9DC394;left:-80px;top:-40px;opacity:.5"></div><div class="au" style="width:240px;height:240px;background:#D3A6E0;right:-90px;top:200px;animation-delay:-3s;opacity:.5"></div><div class="au" style="width:220px;height:220px;background:#F5A65B;left:10px;bottom:-100px;animation-delay:-6s;opacity:.4"></div><div class="win">
       <p class="wlab up d1">${name} · ${esc(s.R.label)} highlights</p>
@@ -1671,7 +1688,8 @@ dialog:focus{outline:none}
     s.querySelectorAll(".cnt").forEach(el => { const to = +el.dataset.to, fr = +(el.dataset.from || 0), dv = +(el.dataset.div || 1), out = v => fmt(v / dv); el.textContent = out(fr);
       wrapLater(() => { const st = performance.now(); (function f(t){ const q = Math.min(1, (t - st) / 1300), e = 1 - Math.pow(1 - q, 3); el.textContent = out(Math.round(fr + (to - fr) * e)); if(q < 1 && dlg.open) requestAnimationFrame(f); })(st); }, 400); });
     const cds = [...s.querySelectorAll(".cd")], step = Math.min(14, 900 / Math.max(1, cds.length));
-    cds.forEach(d => { const k = d.dataset.k; if(k) wrapLater(() => { if(k === "t") d.setAttribute("fill", "#9DC394"); else { d.setAttribute("fill", "transparent"); d.setAttribute("stroke", "#9CC3F0"); } }, 1000 + (+d.dataset.i) * step); });
+    const KF = {t:"#9DC394", m:"#8FD3CB", y:"rgba(157,195,148,.45)"};
+    cds.forEach(d => { const k = d.dataset.k; if(k) wrapLater(() => { if(KF[k]) d.setAttribute("fill", KF[k]); else { d.setAttribute("fill", "transparent"); d.setAttribute("stroke", "#9CC3F0"); } }, 1000 + (+d.dataset.i) * step); });
     s.querySelectorAll(".ld").forEach(d => { if(d.dataset.on === "1") wrapLater(() => d.setAttribute("fill", d.dataset.top === "1" ? "#EAF3FD" : "#9CC3F0"), 1100 + (+d.dataset.c) * 130); });
     s.querySelectorAll(".rd").forEach(d => { if(+d.dataset.k < +d.dataset.n) wrapLater(() => d.setAttribute("fill", +d.dataset.k < 5 ? "#F5A65B" : "#F59A92"), 700 + (+d.dataset.j) * 160 + (+d.dataset.k) * 70); });
     s.querySelectorAll(".rg").forEach(d => { if(d.dataset.on === "1") wrapLater(() => d.setAttribute("fill", "#D3A6E0"), 500 + (+d.dataset.i) * Math.min(60, 1100 / Math.max(1, wrapS.upN))); });
