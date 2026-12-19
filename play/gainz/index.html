@@ -610,7 +610,7 @@ dialog:focus{outline:none}
 @keyframes wdrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(28px,-22px) scale(1.12)}100%{transform:translate(-18px,18px) scale(.95)}}
 #wrap .wlab{font-size:13px;color:var(--w-soft);margin:0}
 #wrap .wttl{font:400 28px/1.15 var(--display);margin:6px 0 0}
-#wrap .wnum{font-family:var(--display);font-weight:400;line-height:1}
+#wrap .wnum{font-family:var(--body);font-weight:500;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 #wrap .lg{position:relative;align-self:stretch;text-align:left;border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 45%,rgba(255,255,255,.08));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.35)}
 #wrap .lg::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(255,255,255,.6),rgba(255,255,255,.05) 35%,rgba(255,255,255,0) 60%,rgba(255,255,255,.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 #wrap .whd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;font-size:14px}
@@ -1636,7 +1636,7 @@ dialog:focus{outline:none}
         <div class="lg up d2" style="width:250px;height:250px;border-radius:50%;margin:24px 0 0;display:flex;align-items:center;justify-content:center;align-self:center;text-align:center;flex:none">
         <svg viewBox="0 0 250 250" width="250" height="250" style="position:absolute;inset:0" aria-hidden="true">${ring}</svg>
         <div style="position:relative"><span class="wnum" style="font-size:64px"><span class="cnt" data-to="${s.upN}">0</span></span><span class="wnum" style="font-size:24px;color:var(--w-soft)">/${N}</span><p class="wlab" style="margin-top:6px">lifts went up</p></div></div>
-        <p class="wnum up d3" style="font-size:40px;margin:26px 0 6px">${s.type[0]}</p><p class="up d4" style="font-size:15px;color:var(--w-soft);margin:0">${s.type[1]}</p></div>`);
+        <p class="wttl up d3" style="font-size:40px;margin:26px 0 6px">${s.type[0]}</p><p class="up d4" style="font-size:15px;color:var(--w-soft);margin:0">${s.type[1]}</p></div>`);
     }
     if(s.mus.length >= 3){
       const mx = s.mus[0][1] || 1, ms = 23.5, nm = g => MUSCLES[g].n, lowCut = Math.max(1, Math.round(mx * .2));
@@ -1652,7 +1652,7 @@ dialog:focus{outline:none}
     const tiles = wrapTiles(s);
     C.push(`<div class="au" style="width:260px;height:260px;background:#9DC394;left:-80px;top:-40px;opacity:.5"></div><div class="au" style="width:240px;height:240px;background:#D3A6E0;right:-90px;top:200px;animation-delay:-3s;opacity:.5"></div><div class="au" style="width:220px;height:220px;background:#F5A65B;left:10px;bottom:-100px;animation-delay:-6s;opacity:.4"></div><div class="win">
       <p class="wlab up d1">${name} · ${esc(s.R.label)} highlights</p>
-      <div class="wbento">${tiles.map((t,i) => `<div class="lg up ${i < 1 ? "d1" : i < 3 ? "d2" : "d3"}"><span style="font-size:14px">${esc(t[0])}</span><span class="wnum" style="font-size:${t[3] ? 22 : 40}px">${esc(String(t[1]))}</span><span class="wlab">${esc(t[2])}</span></div>`).join("")}</div>
+      <div class="wbento">${tiles.map((t,i) => `<div class="lg up ${i < 1 ? "d1" : i < 3 ? "d2" : "d3"}"><span style="font-size:14px">${esc(t[0])}</span><span class="${t[3] ? "wttl" : "wnum"}" style="font-size:${t[3] ? 22 : 40}px;margin:0">${esc(String(t[1]))}</span><span class="wlab">${esc(t[2])}</span></div>`).join("")}</div>
       <div class="lg up d3" style="margin-top:10px;padding:14px">${s.R.year ? calDots(s, 4, 9.6) : calDots(s, 7, 7)}</div>
       <button type="button" class="wshare up d4" data-wact="share">${ic("share")}Share</button></div>`);
     return C;
@@ -1701,7 +1701,7 @@ dialog:focus{outline:none}
   // the share image: the closing card drawn on a canvas
   async function wrapImage(s){
     const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
-    try{ await document.fonts.load('400 80px "Young Serif"'); await document.fonts.load('400 40px "Instrument Sans"'); }catch(e){ /* fonts optional */ }
+    try{ await document.fonts.load('400 80px "Young Serif"'); await document.fonts.load('400 40px "Instrument Sans"'); await document.fonts.load('500 140px "Instrument Sans"'); }catch(e){ /* fonts optional */ }
     x.fillStyle = "#1D1914"; x.fillRect(0, 0, W, H);
     const blob = (cx, cy, r, col, a) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, col + a); g.addColorStop(1, col + "00"); x.fillStyle = g; x.fillRect(0, 0, W, H); };
     blob(120, 260, 760, "#9DC394", "88"); blob(1020, 980, 700, "#D3A6E0", "88"); blob(400, 1880, 720, "#F5A65B", "66");
@@ -1712,7 +1712,7 @@ dialog:focus{outline:none}
     const tw = 456, th = 400, gx = 64, gy = 300;
     tiles.forEach((t,i) => { const px = gx + (i % 2) * (tw + 40), py = gy + Math.floor(i / 2) * (th + 40); glass(px, py, tw, th);
       x.textAlign = "left"; x.fillStyle = "#EFE6D8"; x.font = '400 40px "Instrument Sans"'; x.fillText(t[0], px + 40, py + 80);
-      let fs = t[3] ? 64 : 140; x.font = `400 ${fs}px "Young Serif"`; while(x.measureText(t[1]).width > tw - 80 && fs > 30){ fs -= 4; x.font = `400 ${fs}px "Young Serif"`; } x.fillText(t[1], px + 40, py + (t[3] ? 240 : 270));
+      const fam = t[3] ? '400 FSpx "Young Serif"' : '500 FSpx "Instrument Sans"'; let fs = t[3] ? 64 : 140; x.font = fam.replace("FS", fs); while(x.measureText(t[1]).width > tw - 80 && fs > 30){ fs -= 4; x.font = fam.replace("FS", fs); } x.fillText(t[1], px + 40, py + (t[3] ? 240 : 270));
       x.fillStyle = "#BCAB95"; x.font = '400 34px "Instrument Sans"'; let sub = t[2]; while(x.measureText(sub).width > tw - 80 && sub.length > 4) sub = sub.slice(0, -2) + "…"; x.fillText(sub, px + 40, py + th - 50); });
     const cy = gy + 2 * (th + 40); glass(64, cy, 952, 500);
     const tmp = document.createElement("div"); tmp.innerHTML = s.R.year ? calDots(s, 4, 9.6) : calDots(s, 7, 7); const circles = [...tmp.querySelectorAll("circle")], vb = tmp.querySelector("svg").getAttribute("viewBox").split(" ").map(Number);
