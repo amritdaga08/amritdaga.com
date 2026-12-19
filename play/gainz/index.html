@@ -643,18 +643,16 @@ dialog:focus{outline:none}
 .wb-x svg{width:16px;height:16px}
 #wrapNudge .wbanner{margin:4px 0 16px}
 #wrapNudge .wb-go{margin-right:28px}
-.hlrow{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 20px calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:2px max(16px,env(safe-area-inset-right,0px)) 4px max(16px,env(safe-area-inset-left,0px));scroll-padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.hlrow{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:18px calc(-1 * max(16px,env(safe-area-inset-right,0px))) 18px calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:2px max(16px,env(safe-area-inset-right,0px)) 4px max(16px,env(safe-area-inset-left,0px));scroll-padding-inline:max(16px,env(safe-area-inset-left,0px))}
 .hlrow::-webkit-scrollbar{display:none}
-.hl{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;font:500 13px var(--body);color:var(--bark);cursor:pointer;min-width:68px}
-.hl-ring{width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#4A7243,#9DC394,#4A7243);transition:transform .3s var(--breeze)}
+.hl{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;font:500 12px var(--body);color:var(--bark);cursor:pointer;min-width:52px}
+.hl-ring{width:52px;height:52px;border-radius:50%;padding:2.5px;background:conic-gradient(from 210deg,#4A7243,#9DC394,#4A7243);transition:transform .3s var(--breeze)}
 .hl-y .hl-ring{background:conic-gradient(from 210deg,#9DC394,#D3A6E0,#F5A65B,#9DC394)}
 .hl.seen .hl-ring{background:var(--rule)}
 .hl:active .hl-ring{transform:scale(.94)}
-.hl-in{position:relative;width:100%;height:100%;border-radius:50%;border:2.5px solid var(--linen);display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 25% 20%,rgba(157,195,148,.55),transparent 60%),radial-gradient(circle at 80% 85%,rgba(211,166,224,.5),transparent 60%),#1D1914}
+.hl-in{position:relative;width:100%;height:100%;border-radius:50%;border:2px solid var(--linen);display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 25% 20%,rgba(157,195,148,.55),transparent 60%),radial-gradient(circle at 80% 85%,rgba(211,166,224,.5),transparent 60%),#1D1914}
 .hl-y .hl-in{background:radial-gradient(circle at 20% 20%,rgba(157,195,148,.6),transparent 55%),radial-gradient(circle at 85% 40%,rgba(211,166,224,.55),transparent 55%),radial-gradient(circle at 45% 95%,rgba(245,166,91,.55),transparent 55%),#1D1914}
 .hl-in svg{display:block}
-.tab[data-view=history][data-new]{position:relative}
-.tab[data-view=history][data-new]::after{content:"";position:absolute;top:10px;right:calc(50% - 44px);width:7px;height:7px;border-radius:50%;background:var(--moss-ink, #4A7243)}
 @media (prefers-reduced-motion:reduce){#wrap .au,.wb-au{animation:none}}
 </style>
 </head>
@@ -1500,10 +1498,10 @@ dialog:focus{outline:none}
     const rows = shown.map(g=>`<li><span><i style="background:${colorOf(g)}"></i>${esc(g)}</span><b>${mc[g]||0} <small>${plural(mc[g]||0)}</small></b></li>`).join("")
       + `<li><span><i style="background:var(--line)"></i>Rest</span><b>${mRest} <small>${plural(mRest)}</small></b></li>`;
     const summary = `<div class="summary"><h3>${calMonth.toLocaleDateString(undefined,{month:"long"})} summary</h3><ul>${rows}</ul></div>`;
-    $("#historyView").innerHTML = `${wrapShelf()}<div class="cal">
+    $("#historyView").innerHTML = `<div class="cal">
       <div class="cal-head"><button class="nav" data-cal="-1" aria-label="Previous month" ${atFirst?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h3>${calMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="nav" data-cal="1" aria-label="Next month" ${atCurrent?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
       <div class="grid7">${cells}</div>
-    </div><div class="daydetail">${detail}</div>${summary}`;
+    </div>${wrapShelf()}<div class="daydetail">${detail}</div>${summary}`;
   }
 
   // ---- Wrapped: a month or year of training told as story cards ----
@@ -1793,7 +1791,7 @@ dialog:focus{outline:none}
       : (() => { const c = {}, off = (new Date(s.R.from+"T00:00").getDay()+6)%7; s.days.forEach(d => { const w = Math.floor((+d.slice(8) - 1 + off) / 7); c[w] = (c[w]||0) + 1; }); const n = Math.max(...Object.keys(c).map(Number)); return Array.from({length:n+1}, (_,w) => c[w]||0); })();
       const mx = Math.max(...vals, 1), R5 = 2.6, ST = 7.2; let h = "";
       vals.forEach((v,c) => { const n = Math.round(v / mx * 4); for(let r = 0; r < 4; r++) h += `<circle cx="${c*ST+R5}" cy="${r*ST+R5}" r="${R5}" fill="${(3 - r) < n ? "#9DC394" : "rgba(239,230,216,.18)"}"/>`; });
-      return `<svg viewBox="0 0 ${vals.length*ST} ${4*ST}" width="${Math.min(40, vals.length*ST)}" aria-hidden="true">${h}</svg>`; };
+      return `<svg viewBox="0 0 ${vals.length*ST} ${4*ST}" width="${Math.min(30, vals.length*ST)}" aria-hidden="true">${h}</svg>`; };
     return `<div class="hlrow" role="list" aria-label="Highlights">${order.map(([k, s]) => `<button type="button" role="listitem" class="hl${k.length === 4 ? " hl-y" : ""}${wrapSeen(k) ? " seen" : ""}" data-wrap="${k}" aria-label="${esc(s.R.label)} highlights${wrapSeen(k) ? "" : ", new"}"><span class="hl-ring"><span class="hl-in">${mini(s)}</span></span><span class="hl-l">${esc(k.length === 4 ? k : s.R.label.slice(0,3))}</span></button>`).join("")}</div>`;
   }
 
@@ -1833,7 +1831,6 @@ dialog:focus{outline:none}
     document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.view===view));
     $("#workoutView").hidden = view!=="workout"; $("#historyView").hidden = view!=="history";
     if(view==="workout") $("#wrapNudge").innerHTML = wrapNudge();
-    $('.tab[data-view="history"]').toggleAttribute("data-new", wrapAll().some(([k]) => !wrapSeen(k)));
     view==="workout" ? renderWorkout() : renderHistory();
   }
 
