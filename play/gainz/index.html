@@ -1228,11 +1228,10 @@ dialog:focus{outline:none}
     return {head, grp, stateOf};
   }
   const REC_LABEL = {rc:"Recovering", ar:"Almost ready", wk:"Ready", as:"Ready", nh:"Ready"};
-  // Ready: muscles the last 7 days missed
-  function readyLine(gaps){
-    return gaps.length
-      ? `<li><i class="lwk"></i><div><b>Ready:</b> ${esc(gaps.join(", "))}</div></li>`
-      : `<li><i class="lwk"></i><div><b>Ready:</b> everything else. Your last 7 days were balanced.</div></li>`;
+  // Ready: every muscle that's recovered, the ones you trained this week first
+  function readyLine(ready, all){
+    if(!ready.length) return "";
+    return `<li><i class="lwk"></i><div><b>Ready:</b> ${all ? "everything" : esc(ready.join(", "))}</div></li>`;
   }
   function renderRest(box, pre){
     const rv = recovery(), groups = Object.keys(MUSCLES);
@@ -1240,7 +1239,7 @@ dialog:focus{outline:none}
     const levelOf = (g,h) => h ? rv.stateOf(rv.head[g+"."+h], g) : st(g);
     const names = k => groups.filter(g=>st(g)===k).map(g=>MUSCLES[g].n);
     const line = (k, label) => { const n = names(k); return n.length ? `<li><i class="l${k}"></i><div><b>${label}</b> ${esc(n.join(", "))}</div></li>` : ""; };
-    const gaps = names("nh").concat(names("as"));
+    const ready = names("wk").concat(names("nh"), names("as")), allReady = !names("rc").length && !names("ar").length;
     $("#restAct").innerHTML = ""; $("#restAct").hidden = true;
     let top = "";
     if(pre){
@@ -1260,7 +1259,7 @@ dialog:focus{outline:none}
         return `<li><div><i class="l${k}"></i>${esc(label)}</div><p>${REC_LABEL[k]}</p></li>`;
       }).join("")}</ul></div>`;
     }
-    html += `<ul class="rec-sum">${line("rc","Recovering:")}${line("ar","Almost ready:")}${readyLine(gaps)}</ul>`;
+    html += `<ul class="rec-sum">${line("rc","Recovering:")}${line("ar","Almost ready:")}${readyLine(ready, allReady)}</ul>`;
     box.innerHTML = html;
   }
   function renderCoverage(){
