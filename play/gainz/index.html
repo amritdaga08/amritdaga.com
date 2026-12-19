@@ -643,15 +643,24 @@ dialog:focus{outline:none}
 .wb-x svg{width:16px;height:16px}
 #wrapNudge .wbanner{margin:4px 0 16px}
 #wrapNudge .wb-go{margin-right:28px}
-#hlList .wbanner{margin:0 0 12px}
-#hlBtn{position:relative}
-#hlBtn[data-new]::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--moss-ink, #4A7243);box-shadow:0 0 0 2px var(--paper)}
+.hlrow{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 20px calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:2px max(16px,env(safe-area-inset-right,0px)) 4px max(16px,env(safe-area-inset-left,0px));scroll-padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.hlrow::-webkit-scrollbar{display:none}
+.hl{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;font:500 13px var(--body);color:var(--bark);cursor:pointer;min-width:68px}
+.hl-ring{width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#4A7243,#9DC394,#4A7243);transition:transform .3s var(--breeze)}
+.hl-y .hl-ring{background:conic-gradient(from 210deg,#9DC394,#D3A6E0,#F5A65B,#9DC394)}
+.hl.seen .hl-ring{background:var(--rule)}
+.hl:active .hl-ring{transform:scale(.94)}
+.hl-in{position:relative;width:100%;height:100%;border-radius:50%;border:2.5px solid var(--linen);display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 25% 20%,rgba(157,195,148,.55),transparent 60%),radial-gradient(circle at 80% 85%,rgba(211,166,224,.5),transparent 60%),#1D1914}
+.hl-y .hl-in{background:radial-gradient(circle at 20% 20%,rgba(157,195,148,.6),transparent 55%),radial-gradient(circle at 85% 40%,rgba(211,166,224,.55),transparent 55%),radial-gradient(circle at 45% 95%,rgba(245,166,91,.55),transparent 55%),#1D1914}
+.hl-in svg{display:block}
+.tab[data-view=history][data-new]{position:relative}
+.tab[data-view=history][data-new]::after{content:"";position:absolute;top:10px;right:calc(50% - 44px);width:7px;height:7px;border-radius:50%;background:var(--moss-ink, #4A7243)}
 @media (prefers-reduced-motion:reduce){#wrap .au,.wb-au{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Gainz</h1><div class="hright"><span class="sync" id="sync" hidden></span><button class="nav" id="hlBtn" aria-haspopup="dialog" aria-label="Highlights" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></button><button class="nav" id="splitBtn" aria-haspopup="dialog" aria-label="Split and muscle coverage"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 10v10"/></svg></button><button class="avatar" id="avatarBtn" aria-haspopup="dialog"></button></div></header>
+  <header><h1>Gainz</h1><div class="hright"><span class="sync" id="sync" hidden></span><button class="nav" id="splitBtn" aria-haspopup="dialog" aria-label="Split and muscle coverage"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 10v10"/></svg></button><button class="avatar" id="avatarBtn" aria-haspopup="dialog"></button></div></header>
   <div class="ronote" id="roNote" hidden></div>
   <div class="tabs" role="tablist"><button class="tab" role="tab" data-view="workout" aria-selected="true">Workout</button><button class="tab" role="tab" data-view="history" aria-selected="false">History</button></div>
   <section id="workoutView">
@@ -671,7 +680,6 @@ dialog:focus{outline:none}
 <dialog id="spSheet" class="sheet" tabindex="-1" aria-labelledby="spTitle"><h2 id="spTitle">Split</h2><div id="spList"></div></dialog>
 <dialog id="logSheet" class="sheet" aria-labelledby="logTitle"><h2 id="logTitle"></h2><ul id="logList" class="loglist"></ul></dialog>
 <dialog id="wrap" class="wrapdlg"></dialog>
-<dialog id="hlSheet" class="sheet" aria-labelledby="hlTitle"><h2 id="hlTitle">Highlights</h2><div id="hlList"></div></dialog>
 <dialog id="formSheet" class="sheet" aria-labelledby="formTitle"><h2 id="formTitle"></h2><div id="formBody"></div></dialog>
 <dialog id="libSheet" class="sheet" tabindex="-1" aria-labelledby="libTitle"><div class="libtop"><h2 id="libTitle">Add exercise</h2><button type="button" class="libclose" data-libclose aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="libsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="libQ" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"></div><div class="liblist" id="libList"></div></dialog>
 <dialog id="spDlg" aria-labelledby="spDlgTitle"><form id="spForm" novalidate><h2 id="spDlgTitle">Create split</h2><p class="hint2" id="spFor"></p><label>Days</label><ul class="custdays" id="spDays"></ul><p class="hint2" id="spErr" role="alert"></p><div class="drow"><button type="button" class="btn ghost danger" id="spDel" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset to default</button><button type="submit" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button></div></form></dialog>
@@ -1492,7 +1500,7 @@ dialog:focus{outline:none}
     const rows = shown.map(g=>`<li><span><i style="background:${colorOf(g)}"></i>${esc(g)}</span><b>${mc[g]||0} <small>${plural(mc[g]||0)}</small></b></li>`).join("")
       + `<li><span><i style="background:var(--line)"></i>Rest</span><b>${mRest} <small>${plural(mRest)}</small></b></li>`;
     const summary = `<div class="summary"><h3>${calMonth.toLocaleDateString(undefined,{month:"long"})} summary</h3><ul>${rows}</ul></div>`;
-    $("#historyView").innerHTML = `<div class="cal">
+    $("#historyView").innerHTML = `${wrapShelf()}<div class="cal">
       <div class="cal-head"><button class="nav" data-cal="-1" aria-label="Previous month" ${atFirst?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h3>${calMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="nav" data-cal="1" aria-label="Next month" ${atCurrent?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
       <div class="grid7">${cells}</div>
     </div><div class="daydetail">${detail}</div>${summary}`;
@@ -1697,7 +1705,7 @@ dialog:focus{outline:none}
     try{ localStorage.setItem(`gainz-wrap-${s.p.id}-${key}`, "1"); }catch(e){ /* storage unavailable */ }
     wrapShow(0); cancelAnimationFrame(wrapRaf); wrapRaf = requestAnimationFrame(wrapTick);
   }
-  function closeWrap(){ const dlg = $("#wrap"); wrapTimers.forEach(clearTimeout); wrapTimers = []; cancelAnimationFrame(wrapRaf); if(dlg.open) dlg.close(); dlg.innerHTML = ""; if(view === "workout") render(); }
+  function closeWrap(){ const dlg = $("#wrap"); wrapTimers.forEach(clearTimeout); wrapTimers = []; cancelAnimationFrame(wrapRaf); if(dlg.open) dlg.close(); dlg.innerHTML = ""; render(); }
   // the share image: the closing card drawn on a canvas
   async function wrapImage(s){
     const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
@@ -1776,11 +1784,19 @@ dialog:focus{outline:none}
       const ms = wrapStats(mk); if(ms) out.push([mk, ms]); }
     return out;
   }
-  function openHighlights(){
-    const all = wrapAll();
-    $("#hlList").innerHTML = all.length ? all.map(([k, s]) => wrapBanner(k, s)).join("") : `<p class="hint2">Your first highlights arrive when a month ends.</p>`;
-    $("#hlSheet").showModal();
+  // story-style circles at the top of History: the latest year pinned first, then months newest first, older years last
+  function wrapShelf(){
+    const all = wrapAll(); if(!all.length) return "";
+    const years = all.filter(([k]) => k.length === 4), months = all.filter(([k]) => k.length > 4);
+    const order = [...years.slice(0,1), ...months, ...years.slice(1)];
+    const mini = s => { const vals = s.R.year ? (() => { const c = {}; for(let m = +s.days[0].slice(5,7); m <= 12; m++) c[m] = 0; s.days.forEach(d => c[+d.slice(5,7)]++); return Object.values(c); })()
+      : (() => { const c = {}, off = (new Date(s.R.from+"T00:00").getDay()+6)%7; s.days.forEach(d => { const w = Math.floor((+d.slice(8) - 1 + off) / 7); c[w] = (c[w]||0) + 1; }); const n = Math.max(...Object.keys(c).map(Number)); return Array.from({length:n+1}, (_,w) => c[w]||0); })();
+      const mx = Math.max(...vals, 1), R5 = 2.6, ST = 7.2; let h = "";
+      vals.forEach((v,c) => { const n = Math.round(v / mx * 4); for(let r = 0; r < 4; r++) h += `<circle cx="${c*ST+R5}" cy="${r*ST+R5}" r="${R5}" fill="${(3 - r) < n ? "#9DC394" : "rgba(239,230,216,.18)"}"/>`; });
+      return `<svg viewBox="0 0 ${vals.length*ST} ${4*ST}" width="${Math.min(40, vals.length*ST)}" aria-hidden="true">${h}</svg>`; };
+    return `<div class="hlrow" role="list" aria-label="Highlights">${order.map(([k, s]) => `<button type="button" role="listitem" class="hl${k.length === 4 ? " hl-y" : ""}${wrapSeen(k) ? " seen" : ""}" data-wrap="${k}" aria-label="${esc(s.R.label)} highlights${wrapSeen(k) ? "" : ", new"}"><span class="hl-ring"><span class="hl-in">${mini(s)}</span></span><span class="hl-l">${esc(k.length === 4 ? k : s.R.label.slice(0,3))}</span></button>`).join("")}</div>`;
   }
+
 
 
   const SMOOTH = ["#plan", "#restAct", "#list", "#cov"];
@@ -1817,7 +1833,7 @@ dialog:focus{outline:none}
     document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.view===view));
     $("#workoutView").hidden = view!=="workout"; $("#historyView").hidden = view!=="history";
     if(view==="workout") $("#wrapNudge").innerHTML = wrapNudge();
-    { const hl = wrapAll(); $("#hlBtn").hidden = !hl.length; $("#hlBtn").toggleAttribute("data-new", !!hl.length && !wrapSeen(hl[0][0])); }
+    $('.tab[data-view="history"]').toggleAttribute("data-new", wrapAll().some(([k]) => !wrapSeen(k)));
     view==="workout" ? renderWorkout() : renderHistory();
   }
 
@@ -1899,8 +1915,7 @@ dialog:focus{outline:none}
       activeDate = null; userPicked = false; filter = null; openId = null; selDate = null; covDay = null; covSel.set = null; covSel.wk = null; render();
       if(inSet) renderSplitBox(); else toast(`Switched to ${prof().name}`); return; }
     const wd = e.target.closest("[data-wdismiss]"); if(wd){ wrapDismiss(wd.dataset.wdismiss); return; }
-    const wl = e.target.closest("[data-wrap]"); if(wl){ if($("#hlSheet").open) $("#hlSheet").close(); openWrap(wl.dataset.wrap); return; }
-    if(e.target.closest("#hlBtn")){ openHighlights(); return; }
+    const wl = e.target.closest("[data-wrap]"); if(wl){ openWrap(wl.dataset.wrap); return; }
     const tab = e.target.closest(".tab"); if(tab){
       if(em && tab.dataset.view!=="workout"){ ask("You have unsaved changes to this day.", "Discard changes", "Discard changes?", "Keep editing").then(ok=>{ if(ok) cancelEdit(); }); return; }
       view = tab.dataset.view; render(); return; }
