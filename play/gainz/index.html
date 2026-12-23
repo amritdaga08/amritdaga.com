@@ -1283,7 +1283,7 @@ dialog:focus{outline:none}
     if(filter===REST){ renderRest(box); return; }
     const ids = new Set(state.logs.filter(l=>mine(l) && !l.base && l.date===ad()).map(l=>l.exId));
     if(![...ids].some(id=>{ const e = exById(id); return e && !isCardio(e); })){ renderRest(box, true); return; }
-    const seg = `<div class="covseg" role="tablist" aria-label="Body map">${[["hit","Worked"],["rec","Recovery"]].map(([k,l])=>`<button type="button" role="tab" class="tab" data-act="covmode" data-k="${k}" aria-selected="${covMode===k}">${l}</button>`).join("")}</div>`;
+    const seg = `<div class="covseg" role="tablist" aria-label="Body map">${[["hit","Trained"],["rec","Recovering"]].map(([k,l])=>`<button type="button" role="tab" class="tab" data-act="covmode" data-k="${k}" aria-selected="${covMode===k}">${l}</button>`).join("")}</div>`;
     if(covMode==="rec"){ renderRest(box); box.insertAdjacentHTML("afterbegin", seg); return; }
     const cv = coverage([...ids].map(exById).filter(Boolean));
     const levelOf = (g,h) => lvl(h ? cv.head[g+"."+h] : cv.grp[g]);
