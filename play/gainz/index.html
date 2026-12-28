@@ -149,7 +149,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ex{border-top:1px solid var(--rule);transition:transform .15s ease}
 .ex:first-child{border-top:0}
 .ex-row{display:flex;align-items:center;gap:12px;padding:12px 0}
-.ex.paired .ex-row,.ex.paired .detail{padding-left:14px}
 .more,.ex-row .handle{flex:none;width:36px;min-height:44px;margin-right:-8px;border:0;background:none;color:var(--bark-soft);display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer}
 .more svg{stroke-width:3.2}
 .ex-row .handle{margin-left:0;cursor:grab;color:var(--moss-ink)}
@@ -209,8 +208,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .empty{padding:32px 16px;text-align:center;color:var(--bark-soft)}
 .cathead{padding:12px 16px 8px;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--moss-ink);border-top:1px solid var(--rule)}
 .cathead:first-child{border-top:0}
-.ex.paired{position:relative}
-.ex.paired::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--moss)}
+.ex.paired .ex-row{position:relative}
+.ex.pa .ex-row::after,.ex.pb .ex-row::before{content:"";position:absolute;left:21px;width:2px;background:var(--moss);border-radius:1px;pointer-events:none}
+.ex.pa .ex-row::after{top:calc(50% + 22px);bottom:0}
+.ex.pb .ex-row::before{top:-1px;bottom:calc(50% + 22px)}
+.ex.pa.open .ex-row::after{display:none}
+.ex.pa+.ex.pb{border-top-color:transparent}
 .ex.pa::before{top:16px;border-radius:0 3px 0 0}
 .ex.pb::before{bottom:16px;border-radius:0 0 3px 0}
 .archbar{display:flex;align-items:center;border-top:1px solid var(--rule);background:var(--paper)}
