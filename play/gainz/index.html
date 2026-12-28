@@ -209,9 +209,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .cathead{padding:12px 16px 8px;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--moss-ink);border-top:1px solid var(--rule)}
 .cathead:first-child{border-top:0}
 .ex.paired .ex-row{position:relative}
-.ex.pa .ex-row::after,.ex.pb .ex-row::before{content:"";position:absolute;left:21px;width:2px;background:var(--moss);border-radius:1px;pointer-events:none}
-.ex.pa .ex-row::after{top:calc(50% + 22px);bottom:0}
-.ex.pb .ex-row::before{top:-1px;bottom:calc(50% + 22px)}
+.ex.pa .ex-row::after,.ex.pb .ex-row::before{content:"";position:absolute;left:21px;width:0;border-left:2px dotted var(--moss);opacity:.5;pointer-events:none}
+.ex.pa .ex-row::after{top:calc(50% + 26px);bottom:0}
+.ex.pb .ex-row::before{top:-1px;bottom:calc(50% + 26px)}
 .ex.pa.open .ex-row::after{display:none}
 .ex.pa+.ex.pb{border-top-color:transparent}
 .ex.pa::before{top:16px;border-radius:0 3px 0 0}
