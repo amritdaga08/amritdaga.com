@@ -1453,7 +1453,9 @@ dialog:focus{outline:none}
     };
     const swap = ((prof().swaps)||{})[orderKey()] || {}, stand = {}; Object.entries(swap).forEach(([nw, old])=>{ stand[old] = nw; });
     const onList = new Set(exs.map(e=>e.id)), partner = {};
-    if(prof().showPairs !== false) (((prof().pairs)||{})[filter]||[]).forEach(([a,b])=>{ a = stand[a] || a; b = stand[b] || b; if(onList.has(a) && onList.has(b)){ partner[a] = b; partner[b] = a; } });
+    const dayP = ((prof().dayPairs)||{})[orderKey()];
+    if(prof().showPairs !== false) (dayP || (((prof().pairs)||{})[filter]||[]).map(([a,b])=>[stand[a] || a, stand[b] || b])).forEach(([a,b])=>{ if(onList.has(a) && onList.has(b) && !partner[a] && !partner[b]){ partner[a] = b; partner[b] = a; } });
+    dayPartner = partner; dayListIds = exs.map(e=>e.id);
     const badge = {}; let pn = 0; exs.forEach(e=>{ if(partner[e.id] && !badge[e.id]){ pn++; badge[e.id] = badge[partner[e.id]] = pn; } });
     const listHtml = () => exs.map(ex=>{
       const h = exHtml(ex,false);
@@ -1857,7 +1859,7 @@ dialog:focus{outline:none}
     view==="workout" ? renderWorkout() : renderHistory();
   }
 
-  const IC = {"check": "M5 12.5l4.5 4.5L19 7.5", "list": "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01", "info": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01", "play": "M8 5.5v13l11-6.5z", "x": "M6 6l12 12M18 6L6 18", "reset": "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", "undo": "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", "moon": "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z", "lift": "M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "trash": "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3", "trophy": "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3", "plus": "M12 5v14M5 12h14", "more": "M12 5h.01M12 12h.01M12 19h.01", "grip": "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", "swap": "M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7", "share": "M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14", "spark": "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"};
+  const IC = {"check": "M5 12.5l4.5 4.5L19 7.5", "list": "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01", "info": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01", "play": "M8 5.5v13l11-6.5z", "x": "M6 6l12 12M18 6L6 18", "reset": "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", "undo": "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", "moon": "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z", "lift": "M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "trash": "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3", "trophy": "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3", "plus": "M12 5v14M5 12h14", "more": "M12 5h.01M12 12h.01M12 19h.01", "grip": "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", "swap": "M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7", "link": "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1", "unlink": "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1M4 4l16 16", "share": "M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14", "spark": "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"};
   const ic = k => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
   // every question names both outcomes, so neither button is a guess
   function ask(msg, yes, title, no){
@@ -2219,7 +2221,14 @@ dialog:focus{outline:none}
     return pl.length + ex.length;
   }
   // reordering is switched on from an exercise's menu and only ever changes this date's order
-  let reorderKey = null, menuEx = null, replaceId = null;
+  let reorderKey = null, menuEx = null, replaceId = null, dayPartner = {}, dayListIds = [];
+  const pairsOn = () => prof().showPairs !== false;
+  // write this date's pairs from the current ones, with one change applied
+  function setDayPairs(fn){
+    const seen = new Set(), cur = [];
+    Object.entries(dayPartner).forEach(([a,b])=>{ if(!seen.has(a)){ seen.add(a); seen.add(b); cur.push([a,b]); } });
+    const me = prof(); me.dayPairs = {...(me.dayPairs||{}), [orderKey()]: fn(cur)};
+  }
   const listIds = () => [...$("#list").querySelectorAll(".ex:not(.arch):not(.fin)")].map(el=>el.dataset.id);
   function openExMenu(ex){
     menuEx = ex;
@@ -2227,6 +2236,8 @@ dialog:focus{outline:none}
     $("#exMenuTitle").textContent = ex.name;
     $("#exMenuList").innerHTML = `${logged ? "" : `<button type="button" class="mitem" data-m="replace">${ic("swap")}<span>Replace<small>Swap it for another exercise</small></span></button>`}
       <button type="button" class="mitem" data-m="remove">${ic("trash")}<span>Remove<small>${logged ? "Also deletes its entry" : "Your split stays as it is"}</small></span></button>
+      ${!pairsOn() ? "" : dayPartner[ex.id] ? `<button type="button" class="mitem" data-m="unpair">${ic("unlink")}<span>Unpair<small>From ${esc((exById(dayPartner[ex.id])||{}).name || "its partner")}</small></span></button>`
+        : dayListIds.some(id=>id!==ex.id && !dayPartner[id]) ? `<button type="button" class="mitem" data-m="pairpick">${ic("link")}<span>Pair with…<small>Alternate sets with another exercise</small></span></button>` : ""}
       <button type="button" class="mitem" data-m="reorder">${ic("grip")}<span>Reorder<small>Your split's order stays as it is</small></span></button>`;
     $("#exMenu").showModal();
   }
@@ -2244,6 +2255,7 @@ dialog:focus{outline:none}
     const sk = {...(me.skips||{})}; if(sk[orderKey()]){ sk[orderKey()] = sk[orderKey()].filter(i=>i!==newId); if(!sk[orderKey()].length) delete sk[orderKey()]; me.skips = sk; }
     if(!dayIds(filter).includes(newId)){ x[ad()] = [...new Set([...(x[ad()]||[]), newId])]; me.extras = x; }
     const sw = {...(me.swaps||{})}, day = {...(sw[orderKey()]||{})}, origin = day[oldId] || oldId; delete day[oldId]; day[newId] = origin; sw[orderKey()] = day; me.swaps = sw;
+    const dp = (me.dayPairs||{})[orderKey()]; if(dp) me.dayPairs = {...me.dayPairs, [orderKey()]: dp.map(pr=>pr.map(i=>i===oldId ? newId : i))};
     const ord = at < 0 ? [...ids.filter(i=>i!==newId), newId] : ids.filter(i=>i!==newId || i===oldId).map(i=>i===oldId ? newId : i);
     me.dayOrder = {...(me.dayOrder||{}), [orderKey()]: ord};
   }
@@ -2429,6 +2441,14 @@ dialog:focus{outline:none}
     const b = e.target.closest("[data-m]"); if(!b || !menuEx) return;
     const ex = menuEx, k = b.dataset.m; d.close();
     if(k === "reorder"){ reorderKey = orderKey(); openId = null; render(); return; }
+    if(k === "unpair"){ const p = dayPartner[ex.id]; setDayPairs(c=>c.filter(([a,b])=>a!==ex.id && b!==ex.id)); persist(); render(); toast(`${ex.name} unpaired${p && exById(p) ? ` from ${exById(p).name}` : ""}`); return; }
+    if(k === "pairpick"){
+      const opts = dayListIds.filter(id=>id!==ex.id && !dayPartner[id]).map(exById).filter(Boolean);
+      $("#exMenuTitle").textContent = `Pair ${ex.name} with`;
+      $("#exMenuList").innerHTML = opts.map(o=>`<button type="button" class="mitem" data-m="pairwith" data-id="${o.id}">${ic("link")}<span>${esc(o.name)}</span></button>`).join("");
+      d.showModal(); return;
+    }
+    if(k === "pairwith"){ const o = b.dataset.id; setDayPairs(c=>[...c, [ex.id, o]]); persist(); render(); toast(`${ex.name} paired with ${(exById(o)||{}).name || "it"}`); return; }
     if(k === "replace"){ replaceId = ex.id; openLibrary("today", filter); $("#libTitle").textContent = `Replace ${ex.name}`; return; }
     if(k === "remove"){
       const go = () => { dropForDay(ex.id); if(openId===ex.id) openId = null; persist(); render(); toast(`${ex.name} removed`); };
