@@ -218,6 +218,7 @@ const I={
   mark:'<svg class="wheel" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="6"/><line x1="50" y1="50" x2="74.04" y2="74.04" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="25.96" y2="74.04" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="25.96" y2="25.96" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="74.04" y2="25.96" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="50" r="10" fill="currentColor"/></svg>',
   dots:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
   paste:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg>',
+  file:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>',
   share:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v14"/></svg>'
 };
 
@@ -979,7 +980,12 @@ function renderDetail(d){
     </div>`:''}
     <button class="btn primary fab" id="sh">${I.share} Share</button>`;
   $('#bk').onclick=renderList;
-  $('#sh').onclick=()=>shareDoc(d);
+  $('#sh').onclick=()=>n<2?shareDoc(d):sheet(`<h3>Share ${esc(docTitle(m))}</h3><div class="list">
+      <button class="item" id="shPdf"><span class="ic">${I.file}</span><span class="t">Single PDF</span><span class="r">${n} pages</span></button>
+      <button class="item" id="shImg"><span class="ic">${I.img}</span><span class="t">Photos</span><span class="r">${n} images</span></button></div>`,(el,close)=>{
+    $('#shPdf',el).onclick=()=>{close();shareDoc(d,true);};
+    $('#shImg',el).onclick=()=>{close();shareDoc(d,false);};
+  });
   $('#menu').onclick=()=>sheet(`<div class="list"><button class="item" id="mEd"><span class="ic">${I.edit}</span><span class="t">Edit</span></button>
       <button class="item danger" id="mDel"><span class="ic">${I.trash}</span><span class="t">Delete</span></button></div>`,(el,close)=>{
     $('#mEd',el).onclick=()=>{close();renderEdit(d);};
@@ -992,12 +998,18 @@ function renderDetail(d){
   if(!isReading)scrollTo(0,0);
   autoNumber(d);
 }
-/* Shares every page as a photo, straight into the share sheet. */
-async function shareDoc(d){
+/* Shares the pages as photos, or all of them in one PDF (cards two to an A4 page). */
+async function shareDoc(d,asPdf){
   const pg=pagesOf(d),base=slug(docTitle(d.meta));busy('Preparing…');await nextFrame();
   try{
     const files=[];
-    for(let i=0;i<pg.length;i++){const lab=pageLabel(i,pg.length);files.push(new File([await toBlob(await sideCanvas(pg[i],''))],`${base}${lab?'-'+slug(lab):''}.jpg`,{type:'image/jpeg'}));}
+    if(asPdf){
+      const cs=[];for(const u of pg)cs.push(await sideCanvas(u,''));
+      const pages=[];for(const c of a4Pages(cs))pages.push({bytes:new Uint8Array(await (await toBlob(c,0.9)).arrayBuffer()),w:c.width,h:c.height});
+      files.push(new File([makePDF(pages)],`${base}.pdf`,{type:'application/pdf'}));
+    }else{
+      for(let i=0;i<pg.length;i++){const lab=pageLabel(i,pg.length);files.push(new File([await toBlob(await sideCanvas(pg[i],''))],`${base}${lab?'-'+slug(lab):''}.jpg`,{type:'image/jpeg'}));}
+    }
     done();await shareOrSave(files);
   }catch(e){done();toast('Could not prepare the file: '+e.message);}
 }
